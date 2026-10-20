@@ -29,6 +29,17 @@ from gpu.regs.gb100.fbhub_int import (
     NV_R_SRJKOMXE,
     NV_R_SRJKOMXE_STATUS,
     NV_R_SRJKOMXE_STATUS_V_GQHYEKHS,
+    NV_R_LZKUGHBU,
+    NV_R_LZKUGHBU_F_IZITGCWX,
+    NV_R_LZKUGHBU_F_IZITGCWX_V_IVKRAQLH,
+    NV_R_LZKUGHBU_F_IZITGCWX_V_VXBKREQR,
+    NV_R_LZKUGHBU_F_TREIRZDR,
+    NV_R_LZKUGHBU_F_TREIRZDR_DISABLE,
+    NV_R_LZKUGHBU_F_TREIRZDR_ENABLE,
+    NV_R_MOXFWRLO,
+    NV_R_MOXFWRLO_STATUS,
+    NV_R_MOXFWRLO_STATUS_V_MMNTLTXI,
+    NV_R_MOXFWRLO_STATUS_V_PIUJQBKV,
 )
 
 # Registers identical to gr100
@@ -36,5 +47,12 @@ from gpu.regs.gr100.fbhub_int import (
     NV_R_DMEEHHXS,
     NV_R_DMEEHHXS_STATUS,
     NV_R_DMEEHHXS_STATUS_V_GQHYEKHS,
+)
+
+# Device definitions
+NV_D_KLQTBBNT = DeviceMetadata(
+    name='NV_D_KLQTBBNT',
+    start_address=0x8a0000,
+    end_address=0x8a1fff
 )
 

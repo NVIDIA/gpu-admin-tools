@@ -23,6 +23,42 @@
 
 import os
 
+def sysfs_get_reset_method(dev_path):
+    with open(os.path.join(dev_path, "reset_method")) as f:
+        return f.read().strip()
+
+def sysfs_set_reset_method(dev_path, method):
+    """Set the kernel's reset method list; an empty list disables reset."""
+    reset_method_path = os.path.join(dev_path, "reset_method")
+    # Open an existing attribute only, and let the kernel validate the methods.
+    fd = os.open(reset_method_path, os.O_WRONLY | os.O_TRUNC)
+    with os.fdopen(fd, "w") as f:
+        # Even an empty list must issue a write to reach the sysfs store handler.
+        f.write(method + "\n")
+
+def sysfs_probe_reset_methods(dev_path, original):
+    """Read the default methods, restoring the caller's saved method list."""
+    supported = None
+    try:
+        sysfs_set_reset_method(dev_path, "default")
+        supported = sysfs_get_reset_method(dev_path)
+        return supported
+    finally:
+        # Also restore after a failed write/read or an interrupted probe.
+        if supported != original:
+            try:
+                sysfs_set_reset_method(dev_path, original)
+                restored = sysfs_get_reset_method(dev_path)
+            except OSError as err:
+                raise OSError(
+                    err.errno, f"failed to restore reset methods to {original!r}: {err}", dev_path
+                ) from err
+            if restored != original:
+                raise OSError(
+                    f"{dev_path}: reset methods restoration mismatch: "
+                    f"expected {original!r}, got {restored!r}"
+                )
+
 def pci_rescan():
     with open("/sys/bus/pci/rescan", "w") as rf:
         rf.write("1")

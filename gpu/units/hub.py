@@ -53,8 +53,10 @@ class Fbhub(GpuTopReplicatedRegisterModuleUnit):
         super().__init__(gpu, gpu.regs.fbhub_int, gpu.top.device_types.FBHUB)
 
 
+
 class Hshub(GpuTopReplicatedRegisterModuleUnit):
     name = "hshub"
 
     def __init__(self, gpu):
         super().__init__(gpu, gpu.regs.hshub_int, gpu.top.device_types.HSHUB)
+

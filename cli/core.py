@@ -22,10 +22,18 @@
 #
 
 class PluginBase:
+    # Standalone commands own their execution and output; legacy global
+    # operations and device initialization are not run around them.
+    standalone = False
+
     # Set to False for commands that operate on discovered PCI identity only.
     # Their standard hooks receive DeviceInfo records instead of initialized GPUs.
     # Global hardware operations can still request initialization independently.
     requires_device_init = True
+
+    def execute_standalone(self, args, parser, output, version):
+        """Run a standalone command, returning whether it succeeded."""
+        raise NotImplementedError
 
     def register_options(self, parser):
         """Register CLI options for this plugin."""

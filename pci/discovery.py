@@ -94,8 +94,8 @@ def _bdf_matches(bdf, pattern):
     return bdf == pattern if _BDF_RE.fullmatch(pattern) else pattern in bdf
 
 
-def discover_sysfs_devices(sysfs_root="/sys", devices=None, gpu_bdf=None):
-    """Read selected PCI identities, using direct paths for complete BDFs."""
+def discover_sysfs_devices(sysfs_root="/sys", devices=None, gpu_bdf=None, on_error=None):
+    """Read PCI identities; optionally report skipped devices to on_error(bdf, err)."""
     device_root = Path(sysfs_root) / "bus" / "pci" / "devices"
     patterns = _bdf_selector_patterns(devices, gpu_bdf)
     if patterns and all(_BDF_RE.fullmatch(pattern) for pattern in patterns):
@@ -123,7 +123,10 @@ def discover_sysfs_devices(sysfs_root="/sys", devices=None, gpu_bdf=None):
                 except FileNotFoundError:
                     subsystem[field] = None
         except (OSError, ValueError) as err:
-            warning("Cannot read PCI identity for %s: %s", path.name, err)
+            if on_error is not None:
+                on_error(path.name, err)
+            else:
+                warning("Cannot read PCI identity for %s: %s", path.name, err)
             continue
         inventory.append(DeviceInfo(path.name, values["vendor"], values["device"],
                                     values["class"], dev_path=str(path), **subsystem))

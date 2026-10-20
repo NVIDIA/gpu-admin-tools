@@ -45,6 +45,10 @@ class GpuError(Exception):
 class GpuPollTimeout(GpuError):
     pass
 
+class GpuBootNotReady(GpuError):
+    """Boot is incomplete and the caller has disabled waiting for it."""
+    pass
+
 class GpuRpcTimeout(GpuError):
     pass
 

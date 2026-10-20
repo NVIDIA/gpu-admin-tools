@@ -57,6 +57,18 @@ GPU initialization; any accompanying hardware operations still run normally.
 For example, `python3 nvidia_gpu_tools.py --gpu-name H100 --list-device-bdfs`
 prints the first matching GPU's BDF, including when it is bound to `vfio-pci`.
 
+On Linux, `--sysfs-set-reset-method` configures the selected PCI devices' reset
+methods without initializing or resetting them:
+
+```bash
+sudo python3 nvidia_gpu_tools.py --devices 0009:01:00.0 --sysfs-set-reset-method flr
+```
+
+Use a quoted list such as `"flr bus"` to specify the priority order, `default`
+to restore the kernel defaults, or `""` to disable reset. The kernel validates
+which methods the device supports. Missing attributes and rejected writes fail
+the command. When combined with `--reset-with-os`, the method is set first.
+
 ## MMIO through vfio-pci
 
 On Linux, `--mmio-access-type vfio` accesses PCI BARs through the standard

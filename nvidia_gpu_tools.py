@@ -39,6 +39,8 @@ from pci import PciDevice
 from gpu import UnknownGpuError, BrokenGpuError, BrokenGpuErrorWithInfo, BrokenGpuErrorSecFault
 from gpu.prc import PrcKnob
 from gpu import GpuError, GpuPollTimeout, GpuRpcTimeout, FspRpcError
+from gpu.boot import boot_wait_allowed
+from gpu.error import GpuBootNotReady
 from gpu import GpuProperties
 
 if hasattr(time, "perf_counter"):
@@ -3300,6 +3302,14 @@ class NvSwitch(NvidiaDevice):
             debug(f"{self} boot flags 0x{flags:x}")
         return (flags >> 30) & 0x1 == 0x1
 
+    def query_boot_status(self):
+        """Read boot status once, rejecting inaccessible register values."""
+        assert self.is_laguna_plus
+        raw = self.read(0x660bc)
+        if raw == 0xffffffff:
+            raise GpuError(f"{self} boot status is unreadable: {raw:#x}")
+        return {"raw": raw, "complete": raw == 0xff}
+
     def is_boot_done(self):
         assert self.is_laguna_plus
         if self.is_laguna_plus:
@@ -3310,6 +3320,11 @@ class NvSwitch(NvidiaDevice):
 
     def wait_for_boot(self, silent_on_failure=False):
         if self.is_laguna_plus:
+            if not boot_wait_allowed():
+                status = self.query_boot_status()
+                if not status["complete"]:
+                    raise GpuBootNotReady(f"{self} boot is incomplete ({status['raw']:#x}); boot waiting is disabled")
+                return
             try:
                 self.poll_register("boot_complete", 0x660bc, 0xff, 5)
             except GpuError as err:
@@ -3385,6 +3400,8 @@ class NvSwitch(NvidiaDevice):
         self.wait_for_boot()
 
         ppcie_reg = self.read(0x28c50)
+        if ppcie_reg == 0xffffffff:
+            raise GpuError(f"{self} PPCIE runtime state is unreadable: {ppcie_reg:#x}")
         ppcie_state = ppcie_reg & 0x1
         if ppcie_state == 0x1:
             return "on"
@@ -3855,8 +3872,27 @@ class Gpu(NvidiaDevice):
             config = self.read(0x9A0470)
         else:
             config = self.read(0x10F470)
+        if config == 0xffffffff:
+            raise GpuError(f"{self} ECC runtime state is unreadable: {config:#x}")
         ecc_on = (config & 1) == 1
         return ecc_on
+
+    def query_current_ecc_state(self):
+        """Read ECC after boot and completed memory scrub, without starting or waiting for a scrub."""
+        assert self.is_ecc_query_supported and self.is_turing_plus
+        self.wait_for_boot()
+        if self.is_ppcie_query_supported and self.query_ppcie_mode() == "on":
+            raise GpuError(f"{self} has PPCIE mode on and querying ECC is blocked")
+        if self.is_cc_query_supported and self.query_cc_mode() == "on":
+            raise GpuError(f"{self} has CC mode on and querying ECC is blocked")
+
+        scrub_offset = 0x8a004c if self.is_blackwell_plus else 0x100b20
+        scrub = self.read(scrub_offset)
+        if scrub == 0xffffffff:
+            raise GpuError(f"{self} memory scrub status is unreadable: {scrub:#x}")
+        if not scrub & 0x1:
+            raise GpuError(f"{self} memory scrub is incomplete; current ECC state is not yet available")
+        return self.get_ecc_state()
 
     def query_final_ecc_state(self):
         if self.is_hopper_plus:
@@ -3877,6 +3913,8 @@ class Gpu(NvidiaDevice):
         self.wait_for_boot()
 
         cc_reg = self.read(0x1182cc)
+        if cc_reg == 0xffffffff:
+            raise GpuError(f"{self} CC runtime state is unreadable: {cc_reg:#x}")
         cc_state = cc_reg & 0x3
         if cc_state == 0x3:
             return "devtools"
@@ -3892,6 +3930,8 @@ class Gpu(NvidiaDevice):
         self.wait_for_boot()
 
         cc_reg = self.read(0x590)
+        if cc_reg == 0xffffffff:
+            raise GpuError(f"{self} CC runtime state is unreadable: {cc_reg:#x}")
         cc_state = cc_reg & 0x3
         if cc_state == 0x3:
             return "devtools"
@@ -3984,6 +4024,8 @@ class Gpu(NvidiaDevice):
         assert self.is_bar0_firewall_supported
 
         config = self.read(0x590)
+        if config == 0xffffffff:
+            raise GpuError(f"{self} BAR0 firewall runtime state is unreadable: {config:#x}")
         if config & 0x4 == 0x4:
             return "on"
         else:
@@ -4029,12 +4071,29 @@ class Gpu(NvidiaDevice):
         self.wait_for_boot()
 
         ppcie_reg = self.read(0x1182cc)
+        if ppcie_reg == 0xffffffff:
+            raise GpuError(f"{self} PPCIE runtime state is unreadable: {ppcie_reg:#x}")
         ppcie_state = ppcie_reg & 0x20
         if ppcie_state == 0x20:
             return "on"
         else:
             return "off"
 
+
+    def query_boot_status(self):
+        """Read boot status once, rejecting inaccessible register values."""
+        assert self.is_turing_plus
+        if self.is_hopper_plus:
+            success = self.regs.therm.NV_THERM_I2CS_SCRATCH_FSP_BOOT_COMPLETE_STATUS_SUCCESS
+            offset = success.field.register.address
+        else:
+            offset = 0x118234
+        raw = self.read(offset)
+        if raw == 0xffffffff:
+            raise GpuError(f"{self} boot status is unreadable: {raw:#x}")
+        complete = (success.field.raw_value_from_int(raw) == success.value
+                    if self.is_hopper_plus else raw == 0x3ff)
+        return {"raw": raw, "complete": complete}
 
     def is_boot_done(self):
         assert self.is_turing_plus
@@ -4051,15 +4110,28 @@ class Gpu(NvidiaDevice):
 
         if (0x1, 0x1) in self.vsec_caps:
             mask = (0x1<<24)
+            if not boot_wait_allowed():
+                self._check_bar_firewall(self.vsec_caps[0x1, 0x1] + 0x14, mask)
+                return
             self.poll_register("bar_firewall", self.vsec_caps[0x1, 0x1] + 0x14, value=0x0, timeout=15, mask=mask, read_function=self.config.read32)
             return
 
         if self.read_bad_ok(0) == 0xffffffff:
+            if not boot_wait_allowed():
+                raise GpuBootNotReady(f"{self} BAR0 is inaccessible and no VSEC 1:1 cap is exposed; boot waiting is disabled")
             warning(f"{self} missing the VSEC 1:1 cap and BAR firewall might be active, falling back to 3s sleep")
             time.sleep(3)
             if self.read_bad_ok(0) == 0xffffffff:
                 error(f"{self} BAR0 still broken after 3s sleep")
                 raise BrokenGpuErrorWithInfo("BAR0 not accessible and no VSEC 1:1 cap exposed")
+
+    def _check_bar_firewall(self, offset, mask):
+        """Check once without a poll or sleep when boot waiting is disabled."""
+        raw = self.config.read32(offset)
+        if raw == 0xffffffff:
+            raise GpuError(f"{self} BAR firewall status is unreadable: {raw:#x}")
+        if raw & mask:
+            raise GpuBootNotReady(f"{self} BAR firewall is active; boot waiting is disabled")
 
     def wait_for_bar_firewall(self):
         assert self.is_blackwell_plus
@@ -4069,10 +4141,15 @@ class Gpu(NvidiaDevice):
 
         if (0x10de, 0) in self.dvsec_caps:
             mask = (0x1<<20)
+            if not boot_wait_allowed():
+                self._check_bar_firewall(self.dvsec_caps[0x10de, 0] + 0x8, mask)
+                return
             self.poll_register("bar_firewall", self.dvsec_caps[0x10de, 0] + 0x8, value=0x0, timeout=15, mask=mask, read_function=self.config.read32)
             return
 
         if self.read_bad_ok(0) == 0xffffffff:
+            if not boot_wait_allowed():
+                raise GpuBootNotReady(f"{self} BAR0 is inaccessible and no DVSEC 10de:0 cap is exposed; boot waiting is disabled")
             warning(f"{self} missing the DVSEC 10de:0 cap and BAR firewall might be active, falling back to 3s sleep")
             time.sleep(3)
             if self.read_bad_ok(0) == 0xffffffff:
@@ -4081,6 +4158,13 @@ class Gpu(NvidiaDevice):
 
     def wait_for_boot(self, silent_on_failure=False):
         assert self.is_turing_plus
+        if not boot_wait_allowed():
+            if self.is_blackwell_plus:
+                self.wait_for_bar_firewall()
+            status = self.query_boot_status()
+            if not status["complete"]:
+                raise GpuBootNotReady(f"{self} boot is incomplete ({status['raw']:#x}); boot waiting is disabled")
+            return
         if self.is_hopper_plus:
             offset = self.regs.therm.NV_THERM_I2CS_SCRATCH_FSP_BOOT_COMPLETE.address
 
@@ -4200,7 +4284,10 @@ class Gpu(NvidiaDevice):
         # To get accurate MIG state, we need to wait for the boot to finish.
         self.wait_for_boot()
 
-        mig_status = (self.read(self.vbios_scratch_register(1)) >> 13) & 0x7
+        mig_reg = self.read(self.vbios_scratch_register(1))
+        if mig_reg == 0xffffffff:
+            raise GpuError(f"{self} MIG runtime state is unreadable: {mig_reg:#x}")
+        mig_status = (mig_reg >> 13) & 0x7
         debug("%s MIG status 0x%x", self, mig_status)
 
         return mig_status & 0x4 == 0x4

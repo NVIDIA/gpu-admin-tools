@@ -54,3 +54,17 @@ class GpuC2C(GpuUnit):
 
 class GpuC2CBlackwell(GpuC2C):
     num_links = 14
+
+    def debug_dump_capture(self, capture, options):
+        super().debug_dump_capture(capture, options)
+        seen_bases = set()
+        for instance in sorted(self.instances, key=lambda item: (item.instance, item.pri_base)):
+            if instance.pri_base in seen_bases:
+                continue
+            seen_bases.add(instance.pri_base)
+            capture.module(
+                self.device.regs.c2c_zb_int,
+                base=instance.pri_base,
+                instance=f"c2c{instance.instance}@0x{instance.pri_base:08x}",
+            )
+

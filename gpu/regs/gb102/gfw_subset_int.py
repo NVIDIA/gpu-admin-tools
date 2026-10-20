@@ -71,5 +71,6 @@ from gpu.regs.gb100.gfw_subset_int import (
     NV_R_URHLCNAU_STATUS_V_NLLQALRD,
     NV_R_URHLCNAU_STATUS_V_CLOEANJZ,
     NV_R_URHLCNAU_STATUS_V_LVDKOIRS,
+    NV_R_DHZFNGIB,
 )
 

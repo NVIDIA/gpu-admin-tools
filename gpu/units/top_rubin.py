@@ -41,6 +41,8 @@ class GpuTopRubin(GpuTop):
             return self._device_info_instances
 
         self._device_info_instances = collections.defaultdict(list)
+        self._device_info_by_ptop = collections.defaultdict(list)
+        self._device_info_instances_per_dielet = None
 
         next_ptop_pri_base = self.primary_ptop_pri_base
 
@@ -89,8 +91,10 @@ class GpuTopRubin(GpuTop):
 
                 info = GpuDeviceInfo(type, instance, pri_base)
                 self._device_info_instances[info.type].append(info)
+                self._device_info_by_ptop[next_ptop_pri_base].append(info)
 
             # Get next PTOP base for linked-list traversal
             next_ptop_pri_base = self.regs.read(self.regs.top_zb.NV_PTOP_ZB_NEXT_PTOP_PRI_BASE, base=next_ptop_pri_base).value
 
         return self._device_info_instances
+

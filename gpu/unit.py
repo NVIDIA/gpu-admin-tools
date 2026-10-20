@@ -21,6 +21,9 @@
 # DEALINGS IN THE SOFTWARE.
 #
 
+from collections import Counter
+
+
 class GpuUnit:
     name = None
 
@@ -78,9 +81,15 @@ class GpuTopReplicatedRegisterModuleUnit(GpuReplicatedRegisterModuleUnit):
         self.top_device_type = top_device_type
 
     def _instances(self):
+        instances = self._top_instances()
+        counts = Counter(instance.instance for instance in instances)
         return [
-            (f"{self.name}{instance.instance}", instance.pri_base)
-            for instance in self._top_instances()
+            (
+                f"{self.name}{instance.instance}"
+                + (f"@0x{instance.pri_base:08x}" if counts[instance.instance] > 1 else ""),
+                instance.pri_base,
+            )
+            for instance in instances
         ]
 
     def _top_instances(self):

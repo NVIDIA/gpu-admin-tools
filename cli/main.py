@@ -35,6 +35,7 @@ from cli.per_device import main_per_device
 from cli.per_gpu import main_per_gpu
 from cli.per_gpu_nvswitch import main_per_gpu_or_nvswitch, main_gpu_or_nvswitch_optional
 from utils import platform_config, int_from_data, read_ints_from_path
+from utils.sysfs import sysfs_set_reset_method
 from pci import PciDevice, PciDevices
 from gpu.defines import *
 from gpu import GpuError, FspRpcError
@@ -43,7 +44,7 @@ from gpu import GpuError, FspRpcError
 from pci.devices import discover_devices, initialize_devices
 from pci.discovery import select_devices
 
-VERSION = "v2026.10.15o"
+VERSION = "v2026.10.20o"
 
 # Check that modules needed to access devices on the system are available
 def check_device_module_deps():
@@ -146,6 +147,8 @@ reenumarate it in the OS by sysfs remove/rescan to restore BARs etc.""")
                       help="Remove from OS through /sys/.../remove")
     argp.add_argument("--sysfs-bind", help="Bind devices to the specified driver")
     argp.add_argument("--sysfs-unbind", action='store_true', help="Unbind devices from the current driver")
+    argp.add_argument("--sysfs-set-reset-method", requires_device_init=False, metavar="METHODS",
+                      help="Set Linux PCI reset methods in priority order (space-separated), 'default' to restore defaults, or an empty string to disable reset. Does not reset or initialize the devices.")
     argp.add_argument("--query-ecc-state", action='store_true', default=False,
                       help="Query the ECC state of the GPU")
     argp.add_argument("--query-cc-mode", action='store_true', default=False,
@@ -311,6 +314,17 @@ def main():
 
     argp, plugins = create_args()
     opts = argp.parse_args()
+    logging.basicConfig(level=getattr(logging, opts.log.upper()),
+                        format='%(asctime)s.%(msecs)03d %(levelname)-8s %(message)s',
+                        datefmt='%Y-%m-%d,%H:%M:%S')
+    plugin = plugins.get(opts.command)
+    if plugin and plugin.standalone:
+        output = sys.stdout
+        with redirect_stdout(sys.stderr):
+            success = plugin.execute_standalone(opts, argp, output, VERSION)
+        if not success:
+            sys.exit(1)
+        return
     bdf_output = sys.stdout
     with redirect_stdout(sys.stderr) if opts.list_device_bdfs else nullcontext():
         _run_main(argp, plugins, bdf_output)
@@ -323,10 +337,8 @@ def _run_main(argp, plugins, bdf_output):
 
     if platform_config.is_linux and opts.vfio_force_bind and opts.mmio_access_type != "vfio":
         argp.error("--vfio-force-bind requires --mmio-access-type vfio")
-
-    logging.basicConfig(level=getattr(logging, opts.log.upper()),
-                        format='%(asctime)s.%(msecs)03d %(levelname)-8s %(message)s',
-                        datefmt='%Y-%m-%d,%H:%M:%S')
+    if opts.sysfs_set_reset_method is not None and not platform_config.is_sysfs_available:
+        argp.error("--sysfs-set-reset-method requires Linux sysfs")
 
     plugin = plugins.get(opts.command)
     if plugin and not plugin.execute_early(opts):
@@ -357,10 +369,25 @@ def _run_main(argp, plugins, bdf_output):
         info("Select devices with --devices, --gpu, --gpu-bdf, or --gpu-name")
 
     device_arguments = argp.device_init_arguments(opts)
-    if device_arguments and not selected:
+    selection_arguments = device_arguments[:]
+    if opts.sysfs_set_reset_method is not None:
+        selection_arguments.append("--sysfs-set-reset-method")
+    if selection_arguments and not selected:
         error("%s requires a selected device; use --devices, --gpu, --gpu-bdf, or --gpu-name",
-              ", ".join(device_arguments))
+              ", ".join(selection_arguments))
         sys.exit(1)
+
+    if opts.sysfs_set_reset_method is not None:
+        for device in selected:
+            try:
+                if device.dev_path is None:
+                    raise ValueError("selected device has no sysfs path")
+                sysfs_set_reset_method(device.dev_path, opts.sysfs_set_reset_method)
+            except (OSError, ValueError) as err:
+                error("%s: cannot set reset method to %r: %s",
+                      device.bdf, opts.sysfs_set_reset_method, err)
+                sys.exit(1)
+            info("%s reset method set to %r", device.bdf, opts.sysfs_set_reset_method)
 
     plugin_needs_init = plugin is not None and plugin.requires_device_init
     devices = []

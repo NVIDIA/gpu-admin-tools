@@ -35,11 +35,11 @@ from utils.sysfs import read_number_from_file
 from utils import platform_config
 
 
-def discover_devices(devices=None, gpu_bdf=None):
+def discover_devices(devices=None, gpu_bdf=None, on_error=None):
     """Read PCI identities, using BDF selectors to narrow sysfs discovery."""
     if platform_config.is_sysfs_available:
         from .discovery import discover_sysfs_devices
-        return discover_sysfs_devices(devices=devices, gpu_bdf=gpu_bdf)
+        return discover_sysfs_devices(devices=devices, gpu_bdf=gpu_bdf, on_error=on_error)
     raise ValueError("No PCI discovery backend is available")
 
 

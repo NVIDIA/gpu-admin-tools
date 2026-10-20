@@ -1452,6 +1452,388 @@ NV_R_VNWZRJFS_F_JSAZMAOX = FieldMetadata(
     register=NV_R_VNWZRJFS
 )
 
+NV_R_YNXRCHXA = RegisterMetadata(
+    name='NV_R_YNXRCHXA',
+    address=0x620,
+    zero_based=True
+)
+
+NV_R_YNXRCHXA_F_EHEOOGXE = FieldMetadata(
+    name='NV_R_YNXRCHXA_F_EHEOOGXE',
+    msb=28,
+    lsb=28,
+    register=NV_R_YNXRCHXA
+)
+
+NV_R_YNXRCHXA_F_QSJFSZJN = FieldMetadata(
+    name='NV_R_YNXRCHXA_F_QSJFSZJN',
+    msb=29,
+    lsb=29,
+    register=NV_R_YNXRCHXA
+)
+
+NV_R_YNXRCHXA_F_AZKPMWGJ = FieldMetadata(
+    name='NV_R_YNXRCHXA_F_AZKPMWGJ',
+    msb=25,
+    lsb=25,
+    register=NV_R_YNXRCHXA
+)
+
+NV_R_YNXRCHXA_F_QLSRVZHR = FieldMetadata(
+    name='NV_R_YNXRCHXA_F_QLSRVZHR',
+    msb=26,
+    lsb=26,
+    register=NV_R_YNXRCHXA
+)
+
+NV_R_YNXRCHXA_F_ALVWAFLK = FieldMetadata(
+    name='NV_R_YNXRCHXA_F_ALVWAFLK',
+    msb=27,
+    lsb=27,
+    register=NV_R_YNXRCHXA
+)
+
+NV_R_YNXRCHXA_F_MZVGLLKN = FieldMetadata(
+    name='NV_R_YNXRCHXA_F_MZVGLLKN',
+    msb=31,
+    lsb=31,
+    register=NV_R_YNXRCHXA
+)
+
+NV_R_YNXRCHXA_F_VLLYVXII = FieldMetadata(
+    name='NV_R_YNXRCHXA_F_VLLYVXII',
+    msb=16,
+    lsb=16,
+    register=NV_R_YNXRCHXA
+)
+
+NV_R_YNXRCHXA_F_RNZYPSJR = FieldMetadata(
+    name='NV_R_YNXRCHXA_F_RNZYPSJR',
+    msb=17,
+    lsb=17,
+    register=NV_R_YNXRCHXA
+)
+
+NV_R_YNXRCHXA_F_JMWZWRNB = FieldMetadata(
+    name='NV_R_YNXRCHXA_F_JMWZWRNB',
+    msb=18,
+    lsb=18,
+    register=NV_R_YNXRCHXA
+)
+
+NV_R_YNXRCHXA_F_LYHLQOPB = FieldMetadata(
+    name='NV_R_YNXRCHXA_F_LYHLQOPB',
+    msb=19,
+    lsb=19,
+    register=NV_R_YNXRCHXA
+)
+
+NV_R_YNXRCHXA_F_YTQSYNQE = FieldMetadata(
+    name='NV_R_YNXRCHXA_F_YTQSYNQE',
+    msb=20,
+    lsb=20,
+    register=NV_R_YNXRCHXA
+)
+
+NV_R_YNXRCHXA_F_TKRHTQHX = FieldMetadata(
+    name='NV_R_YNXRCHXA_F_TKRHTQHX',
+    msb=21,
+    lsb=21,
+    register=NV_R_YNXRCHXA
+)
+
+NV_R_YNXRCHXA_F_RLSEJJJR = FieldMetadata(
+    name='NV_R_YNXRCHXA_F_RLSEJJJR',
+    msb=24,
+    lsb=24,
+    register=NV_R_YNXRCHXA
+)
+
+NV_R_YNXRCHXA_F_KADZCIUB = FieldMetadata(
+    name='NV_R_YNXRCHXA_F_KADZCIUB',
+    msb=30,
+    lsb=30,
+    register=NV_R_YNXRCHXA
+)
+
+NV_R_YNXRCHXA_F_DRZWSDUP = FieldMetadata(
+    name='NV_R_YNXRCHXA_F_DRZWSDUP',
+    msb=0,
+    lsb=0,
+    register=NV_R_YNXRCHXA
+)
+
+NV_R_YNXRCHXA_F_XLKVMVYJ = FieldMetadata(
+    name='NV_R_YNXRCHXA_F_XLKVMVYJ',
+    msb=1,
+    lsb=1,
+    register=NV_R_YNXRCHXA
+)
+
+NV_R_YNXRCHXA_F_SYIHSKZM = FieldMetadata(
+    name='NV_R_YNXRCHXA_F_SYIHSKZM',
+    msb=2,
+    lsb=2,
+    register=NV_R_YNXRCHXA
+)
+
+NV_R_YNXRCHXA_F_CSXYFMEP = FieldMetadata(
+    name='NV_R_YNXRCHXA_F_CSXYFMEP',
+    msb=3,
+    lsb=3,
+    register=NV_R_YNXRCHXA
+)
+
+NV_R_YNXRCHXA_F_UOGKXFOF = FieldMetadata(
+    name='NV_R_YNXRCHXA_F_UOGKXFOF',
+    msb=4,
+    lsb=4,
+    register=NV_R_YNXRCHXA
+)
+
+NV_R_YNXRCHXA_F_FGORCHFE = FieldMetadata(
+    name='NV_R_YNXRCHXA_F_FGORCHFE',
+    msb=5,
+    lsb=5,
+    register=NV_R_YNXRCHXA
+)
+
+NV_R_YNXRCHXA_F_UYPNDJOY = FieldMetadata(
+    name='NV_R_YNXRCHXA_F_UYPNDJOY',
+    msb=6,
+    lsb=6,
+    register=NV_R_YNXRCHXA
+)
+
+NV_R_YNXRCHXA_F_IZAEURFB = FieldMetadata(
+    name='NV_R_YNXRCHXA_F_IZAEURFB',
+    msb=7,
+    lsb=7,
+    register=NV_R_YNXRCHXA
+)
+
+NV_R_HJMZLSAE = RegisterMetadata(
+    name='NV_R_HJMZLSAE',
+    address=0x624,
+    zero_based=True
+)
+
+NV_R_HJMZLSAE_F_IZKHTRAR = FieldMetadata(
+    name='NV_R_HJMZLSAE_F_IZKHTRAR',
+    msb=0,
+    lsb=0,
+    register=NV_R_HJMZLSAE
+)
+
+NV_R_HJMZLSAE_F_FMLHSLFM = FieldMetadata(
+    name='NV_R_HJMZLSAE_F_FMLHSLFM',
+    msb=1,
+    lsb=1,
+    register=NV_R_HJMZLSAE
+)
+
+NV_R_HJMZLSAE_F_VXWJVHTZ = FieldMetadata(
+    name='NV_R_HJMZLSAE_F_VXWJVHTZ',
+    msb=2,
+    lsb=2,
+    register=NV_R_HJMZLSAE
+)
+
+NV_R_HJMZLSAE_F_FLAWUMZH = FieldMetadata(
+    name='NV_R_HJMZLSAE_F_FLAWUMZH',
+    msb=3,
+    lsb=3,
+    register=NV_R_HJMZLSAE
+)
+
+NV_R_HJMZLSAE_F_DJRNUGSR = FieldMetadata(
+    name='NV_R_HJMZLSAE_F_DJRNUGSR',
+    msb=4,
+    lsb=4,
+    register=NV_R_HJMZLSAE
+)
+
+NV_R_HJMZLSAE_F_ADZKKXBR = FieldMetadata(
+    name='NV_R_HJMZLSAE_F_ADZKKXBR',
+    msb=5,
+    lsb=5,
+    register=NV_R_HJMZLSAE
+)
+
+NV_R_HJMZLSAE_F_DQXIDCTT = FieldMetadata(
+    name='NV_R_HJMZLSAE_F_DQXIDCTT',
+    msb=6,
+    lsb=6,
+    register=NV_R_HJMZLSAE
+)
+
+NV_R_HJMZLSAE_F_AHKTTSDN = FieldMetadata(
+    name='NV_R_HJMZLSAE_F_AHKTTSDN',
+    msb=8,
+    lsb=8,
+    register=NV_R_HJMZLSAE
+)
+
+NV_R_HJMZLSAE_F_ZSBLRLPV = FieldMetadata(
+    name='NV_R_HJMZLSAE_F_ZSBLRLPV',
+    msb=9,
+    lsb=9,
+    register=NV_R_HJMZLSAE
+)
+
+NV_R_HJMZLSAE_F_PADQRCRF = FieldMetadata(
+    name='NV_R_HJMZLSAE_F_PADQRCRF',
+    msb=10,
+    lsb=10,
+    register=NV_R_HJMZLSAE
+)
+
+NV_R_HJMZLSAE_F_XHPZLNTI = FieldMetadata(
+    name='NV_R_HJMZLSAE_F_XHPZLNTI',
+    msb=11,
+    lsb=11,
+    register=NV_R_HJMZLSAE
+)
+
+NV_R_HJMZLSAE_F_GSGBUHOU = FieldMetadata(
+    name='NV_R_HJMZLSAE_F_GSGBUHOU',
+    msb=12,
+    lsb=12,
+    register=NV_R_HJMZLSAE
+)
+
+NV_R_HJMZLSAE_F_NYXYDZKJ = FieldMetadata(
+    name='NV_R_HJMZLSAE_F_NYXYDZKJ',
+    msb=13,
+    lsb=13,
+    register=NV_R_HJMZLSAE
+)
+
+NV_R_HJMZLSAE_F_TMAJYXQV = FieldMetadata(
+    name='NV_R_HJMZLSAE_F_TMAJYXQV',
+    msb=14,
+    lsb=14,
+    register=NV_R_HJMZLSAE
+)
+
+NV_R_FAYWTBJO = RegisterMetadata(
+    name='NV_R_FAYWTBJO',
+    address=0x628,
+    zero_based=True
+)
+
+NV_R_FAYWTBJO_F_IUBXRCLI = FieldMetadata(
+    name='NV_R_FAYWTBJO_F_IUBXRCLI',
+    msb=0,
+    lsb=0,
+    register=NV_R_FAYWTBJO
+)
+
+NV_R_FAYWTBJO_F_TCFWDTOD = FieldMetadata(
+    name='NV_R_FAYWTBJO_F_TCFWDTOD',
+    msb=1,
+    lsb=1,
+    register=NV_R_FAYWTBJO
+)
+
+NV_R_FAYWTBJO_F_FFMHGIND = FieldMetadata(
+    name='NV_R_FAYWTBJO_F_FFMHGIND',
+    msb=2,
+    lsb=2,
+    register=NV_R_FAYWTBJO
+)
+
+NV_R_FAYWTBJO_F_DEXUDPYB = FieldMetadata(
+    name='NV_R_FAYWTBJO_F_DEXUDPYB',
+    msb=3,
+    lsb=3,
+    register=NV_R_FAYWTBJO
+)
+
+NV_R_FAYWTBJO_F_RXGFIWBE = FieldMetadata(
+    name='NV_R_FAYWTBJO_F_RXGFIWBE',
+    msb=4,
+    lsb=4,
+    register=NV_R_FAYWTBJO
+)
+
+NV_R_FAYWTBJO_F_TMCDLMLW = FieldMetadata(
+    name='NV_R_FAYWTBJO_F_TMCDLMLW',
+    msb=5,
+    lsb=5,
+    register=NV_R_FAYWTBJO
+)
+
+NV_R_FAYWTBJO_F_XZSHRKNJ = FieldMetadata(
+    name='NV_R_FAYWTBJO_F_XZSHRKNJ',
+    msb=6,
+    lsb=6,
+    register=NV_R_FAYWTBJO
+)
+
+NV_R_FAYWTBJO_F_PJENMGJZ = FieldMetadata(
+    name='NV_R_FAYWTBJO_F_PJENMGJZ',
+    msb=7,
+    lsb=7,
+    register=NV_R_FAYWTBJO
+)
+
+NV_R_FAYWTBJO_F_HIYMLVIL = FieldMetadata(
+    name='NV_R_FAYWTBJO_F_HIYMLVIL',
+    msb=16,
+    lsb=16,
+    register=NV_R_FAYWTBJO
+)
+
+NV_R_FAYWTBJO_F_JTBHVOJZ = FieldMetadata(
+    name='NV_R_FAYWTBJO_F_JTBHVOJZ',
+    msb=17,
+    lsb=17,
+    register=NV_R_FAYWTBJO
+)
+
+NV_R_FAYWTBJO_F_JQPFDPOC = FieldMetadata(
+    name='NV_R_FAYWTBJO_F_JQPFDPOC',
+    msb=18,
+    lsb=18,
+    register=NV_R_FAYWTBJO
+)
+
+NV_R_FAYWTBJO_F_IRVKGQLE = FieldMetadata(
+    name='NV_R_FAYWTBJO_F_IRVKGQLE',
+    msb=19,
+    lsb=19,
+    register=NV_R_FAYWTBJO
+)
+
+NV_R_FAYWTBJO_F_RIZNQTBR = FieldMetadata(
+    name='NV_R_FAYWTBJO_F_RIZNQTBR',
+    msb=20,
+    lsb=20,
+    register=NV_R_FAYWTBJO
+)
+
+NV_R_FAYWTBJO_F_SWJWBQOA = FieldMetadata(
+    name='NV_R_FAYWTBJO_F_SWJWBQOA',
+    msb=21,
+    lsb=21,
+    register=NV_R_FAYWTBJO
+)
+
+NV_R_FAYWTBJO_F_WDKRSVSU = FieldMetadata(
+    name='NV_R_FAYWTBJO_F_WDKRSVSU',
+    msb=22,
+    lsb=22,
+    register=NV_R_FAYWTBJO
+)
+
+NV_R_FAYWTBJO_F_CICRJEEX = FieldMetadata(
+    name='NV_R_FAYWTBJO_F_CICRJEEX',
+    msb=23,
+    lsb=23,
+    register=NV_R_FAYWTBJO
+)
+
 NV_R_EPIENTQD = RegisterMetadata(
     name='NV_R_EPIENTQD',
     address=0x1a4,
@@ -3286,6 +3668,619 @@ NV_R_OHXNDKZO_F_ODQHEEUA = FieldMetadata(
     register=NV_R_OHXNDKZO
 )
 
+NV_R_KAGCODXX = RegisterMetadata(
+    name='NV_R_KAGCODXX',
+    address=0x120,
+    zero_based=True
+)
+
+NV_R_KAGCODXX_F_MBXXMQSQ = FieldMetadata(
+    name='NV_R_KAGCODXX_F_MBXXMQSQ',
+    msb=20,
+    lsb=20,
+    register=NV_R_KAGCODXX
+)
+
+NV_R_KAGCODXX_F_GFQZGIHX = FieldMetadata(
+    name='NV_R_KAGCODXX_F_GFQZGIHX',
+    msb=21,
+    lsb=21,
+    register=NV_R_KAGCODXX
+)
+
+NV_R_KAGCODXX_F_ERHMOJPL = FieldMetadata(
+    name='NV_R_KAGCODXX_F_ERHMOJPL',
+    msb=22,
+    lsb=22,
+    register=NV_R_KAGCODXX
+)
+
+NV_R_KAGCODXX_F_UMLJCWRH = FieldMetadata(
+    name='NV_R_KAGCODXX_F_UMLJCWRH',
+    msb=23,
+    lsb=23,
+    register=NV_R_KAGCODXX
+)
+
+NV_R_KAGCODXX_F_OUWNGJMK = FieldMetadata(
+    name='NV_R_KAGCODXX_F_OUWNGJMK',
+    msb=24,
+    lsb=24,
+    register=NV_R_KAGCODXX
+)
+
+NV_R_KAGCODXX_F_YOLTKJVY = FieldMetadata(
+    name='NV_R_KAGCODXX_F_YOLTKJVY',
+    msb=25,
+    lsb=25,
+    register=NV_R_KAGCODXX
+)
+
+NV_R_KAGCODXX_F_NWOTTNRR = FieldMetadata(
+    name='NV_R_KAGCODXX_F_NWOTTNRR',
+    msb=16,
+    lsb=16,
+    register=NV_R_KAGCODXX
+)
+
+NV_R_KAGCODXX_F_KKXDIWOL = FieldMetadata(
+    name='NV_R_KAGCODXX_F_KKXDIWOL',
+    msb=17,
+    lsb=17,
+    register=NV_R_KAGCODXX
+)
+
+NV_R_KAGCODXX_F_USIPEZFF = FieldMetadata(
+    name='NV_R_KAGCODXX_F_USIPEZFF',
+    msb=0,
+    lsb=0,
+    register=NV_R_KAGCODXX
+)
+
+NV_R_KAGCODXX_F_YSIDKBTF = FieldMetadata(
+    name='NV_R_KAGCODXX_F_YSIDKBTF',
+    msb=1,
+    lsb=1,
+    register=NV_R_KAGCODXX
+)
+
+NV_R_KAGCODXX_F_JXYRRLWT = FieldMetadata(
+    name='NV_R_KAGCODXX_F_JXYRRLWT',
+    msb=2,
+    lsb=2,
+    register=NV_R_KAGCODXX
+)
+
+NV_R_KAGCODXX_F_YCPZLVUJ = FieldMetadata(
+    name='NV_R_KAGCODXX_F_YCPZLVUJ',
+    msb=3,
+    lsb=3,
+    register=NV_R_KAGCODXX
+)
+
+NV_R_KAGCODXX_F_NISQULXE = FieldMetadata(
+    name='NV_R_KAGCODXX_F_NISQULXE',
+    msb=4,
+    lsb=4,
+    register=NV_R_KAGCODXX
+)
+
+NV_R_KAGCODXX_F_EOFANAAO = FieldMetadata(
+    name='NV_R_KAGCODXX_F_EOFANAAO',
+    msb=5,
+    lsb=5,
+    register=NV_R_KAGCODXX
+)
+
+NV_R_KAGCODXX_F_IJIGCJBD = FieldMetadata(
+    name='NV_R_KAGCODXX_F_IJIGCJBD',
+    msb=6,
+    lsb=6,
+    register=NV_R_KAGCODXX
+)
+
+NV_R_KAGCODXX_F_JOJGPDJF = FieldMetadata(
+    name='NV_R_KAGCODXX_F_JOJGPDJF',
+    msb=8,
+    lsb=8,
+    register=NV_R_KAGCODXX
+)
+
+NV_R_KAGCODXX_F_YSAMFSVF = FieldMetadata(
+    name='NV_R_KAGCODXX_F_YSAMFSVF',
+    msb=9,
+    lsb=9,
+    register=NV_R_KAGCODXX
+)
+
+NV_R_KAGCODXX_F_BKXBDOZW = FieldMetadata(
+    name='NV_R_KAGCODXX_F_BKXBDOZW',
+    msb=10,
+    lsb=10,
+    register=NV_R_KAGCODXX
+)
+
+NV_R_KAGCODXX_F_SVCULNVN = FieldMetadata(
+    name='NV_R_KAGCODXX_F_SVCULNVN',
+    msb=11,
+    lsb=11,
+    register=NV_R_KAGCODXX
+)
+
+NV_R_KAGCODXX_F_GQDQSGKO = FieldMetadata(
+    name='NV_R_KAGCODXX_F_GQDQSGKO',
+    msb=12,
+    lsb=12,
+    register=NV_R_KAGCODXX
+)
+
+NV_R_KAGCODXX_F_MJNGRAOM = FieldMetadata(
+    name='NV_R_KAGCODXX_F_MJNGRAOM',
+    msb=13,
+    lsb=13,
+    register=NV_R_KAGCODXX
+)
+
+NV_R_KAGCODXX_F_PARLDNDC = FieldMetadata(
+    name='NV_R_KAGCODXX_F_PARLDNDC',
+    msb=14,
+    lsb=14,
+    register=NV_R_KAGCODXX
+)
+
+NV_R_WUYQXOGF = RegisterMetadata(
+    name='NV_R_WUYQXOGF',
+    address=0x124,
+    zero_based=True
+)
+
+NV_R_WUYQXOGF_F_UTPRLPKL = FieldMetadata(
+    name='NV_R_WUYQXOGF_F_UTPRLPKL',
+    msb=20,
+    lsb=20,
+    register=NV_R_WUYQXOGF
+)
+
+NV_R_WUYQXOGF_F_EHEOOGXE = FieldMetadata(
+    name='NV_R_WUYQXOGF_F_EHEOOGXE',
+    msb=4,
+    lsb=4,
+    register=NV_R_WUYQXOGF
+)
+
+NV_R_WUYQXOGF_F_QSJFSZJN = FieldMetadata(
+    name='NV_R_WUYQXOGF_F_QSJFSZJN',
+    msb=5,
+    lsb=5,
+    register=NV_R_WUYQXOGF
+)
+
+NV_R_WUYQXOGF_F_KWYKYWRY = FieldMetadata(
+    name='NV_R_WUYQXOGF_F_KWYKYWRY',
+    msb=31,
+    lsb=31,
+    register=NV_R_WUYQXOGF
+)
+
+NV_R_WUYQXOGF_F_ZZLUUGIJ = FieldMetadata(
+    name='NV_R_WUYQXOGF_F_ZZLUUGIJ',
+    msb=0,
+    lsb=0,
+    register=NV_R_WUYQXOGF
+)
+
+NV_R_WUYQXOGF_F_KHPJEAQA = FieldMetadata(
+    name='NV_R_WUYQXOGF_F_KHPJEAQA',
+    msb=1,
+    lsb=1,
+    register=NV_R_WUYQXOGF
+)
+
+NV_R_WUYQXOGF_F_KADZCIUB = FieldMetadata(
+    name='NV_R_WUYQXOGF_F_KADZCIUB',
+    msb=9,
+    lsb=9,
+    register=NV_R_WUYQXOGF
+)
+
+NV_R_WUYQXOGF_F_DYPKCDIW = FieldMetadata(
+    name='NV_R_WUYQXOGF_F_DYPKCDIW',
+    msb=8,
+    lsb=8,
+    register=NV_R_WUYQXOGF
+)
+
+NV_R_WUYQXOGF_F_SCVGKPIN = FieldMetadata(
+    name='NV_R_WUYQXOGF_F_SCVGKPIN',
+    msb=12,
+    lsb=12,
+    register=NV_R_WUYQXOGF
+)
+
+NV_R_WUYQXOGF_F_XTBOSJVO = FieldMetadata(
+    name='NV_R_WUYQXOGF_F_XTBOSJVO',
+    msb=13,
+    lsb=13,
+    register=NV_R_WUYQXOGF
+)
+
+NV_R_WUYQXOGF_F_PGTQIXJZ = FieldMetadata(
+    name='NV_R_WUYQXOGF_F_PGTQIXJZ',
+    msb=14,
+    lsb=14,
+    register=NV_R_WUYQXOGF
+)
+
+NV_R_WUYQXOGF_F_XTRKIQCE = FieldMetadata(
+    name='NV_R_WUYQXOGF_F_XTRKIQCE',
+    msb=15,
+    lsb=15,
+    register=NV_R_WUYQXOGF
+)
+
+NV_R_WUYQXOGF_F_TQFWSQGH = FieldMetadata(
+    name='NV_R_WUYQXOGF_F_TQFWSQGH',
+    msb=16,
+    lsb=16,
+    register=NV_R_WUYQXOGF
+)
+
+NV_R_WUYQXOGF_F_YMLDELKC = FieldMetadata(
+    name='NV_R_WUYQXOGF_F_YMLDELKC',
+    msb=17,
+    lsb=17,
+    register=NV_R_WUYQXOGF
+)
+
+NV_R_WUYQXOGF_F_MJNZAJFY = FieldMetadata(
+    name='NV_R_WUYQXOGF_F_MJNZAJFY',
+    msb=18,
+    lsb=18,
+    register=NV_R_WUYQXOGF
+)
+
+NV_R_WUYQXOGF_F_DFNEQLPY = FieldMetadata(
+    name='NV_R_WUYQXOGF_F_DFNEQLPY',
+    msb=19,
+    lsb=19,
+    register=NV_R_WUYQXOGF
+)
+
+NV_R_CWQKTPPP = RegisterMetadata(
+    name='NV_R_CWQKTPPP',
+    address=0x12c,
+    zero_based=True
+)
+
+NV_R_CWQKTPPP_F_ALVWAFLK = FieldMetadata(
+    name='NV_R_CWQKTPPP_F_ALVWAFLK',
+    msb=16,
+    lsb=16,
+    register=NV_R_CWQKTPPP
+)
+
+NV_R_CWQKTPPP_F_NOAISNRK = FieldMetadata(
+    name='NV_R_CWQKTPPP_F_NOAISNRK',
+    msb=0,
+    lsb=0,
+    register=NV_R_CWQKTPPP
+)
+
+NV_R_CWQKTPPP_F_TBDPFZTF = FieldMetadata(
+    name='NV_R_CWQKTPPP_F_TBDPFZTF',
+    msb=1,
+    lsb=1,
+    register=NV_R_CWQKTPPP
+)
+
+NV_R_CWQKTPPP_F_OBKTGQJD = FieldMetadata(
+    name='NV_R_CWQKTPPP_F_OBKTGQJD',
+    msb=2,
+    lsb=2,
+    register=NV_R_CWQKTPPP
+)
+
+NV_R_CWQKTPPP_F_FXXHPTXK = FieldMetadata(
+    name='NV_R_CWQKTPPP_F_FXXHPTXK',
+    msb=3,
+    lsb=3,
+    register=NV_R_CWQKTPPP
+)
+
+NV_R_CWQKTPPP_F_TEMWCQRU = FieldMetadata(
+    name='NV_R_CWQKTPPP_F_TEMWCQRU',
+    msb=4,
+    lsb=4,
+    register=NV_R_CWQKTPPP
+)
+
+NV_R_CWQKTPPP_F_ETODZDSB = FieldMetadata(
+    name='NV_R_CWQKTPPP_F_ETODZDSB',
+    msb=5,
+    lsb=5,
+    register=NV_R_CWQKTPPP
+)
+
+NV_R_CWQKTPPP_F_ZEPJFXBQ = FieldMetadata(
+    name='NV_R_CWQKTPPP_F_ZEPJFXBQ',
+    msb=6,
+    lsb=6,
+    register=NV_R_CWQKTPPP
+)
+
+NV_R_EAFBGHGU = RegisterMetadata(
+    name='NV_R_EAFBGHGU',
+    address=0x80,
+    zero_based=True
+)
+
+NV_R_EAFBGHGU_F_KXHUPGUC = FieldMetadata(
+    name='NV_R_EAFBGHGU_F_KXHUPGUC',
+    msb=0,
+    lsb=0,
+    register=NV_R_EAFBGHGU
+)
+
+NV_R_EAFBGHGU_F_KXHUPGUC_V_VWGAAVWK = ValueMetadata(
+    name='NV_R_EAFBGHGU_F_KXHUPGUC_V_VWGAAVWK',
+    value=1,
+    field=NV_R_EAFBGHGU_F_KXHUPGUC
+)
+NV_R_EAFBGHGU_F_KXHUPGUC_V_GQHYEKHS = ValueMetadata(
+    name='NV_R_EAFBGHGU_F_KXHUPGUC_V_GQHYEKHS',
+    value=0,
+    field=NV_R_EAFBGHGU_F_KXHUPGUC
+)
+NV_R_EAFBGHGU_F_KXHUPGUC_V_LOXIGKLJ = ValueMetadata(
+    name='NV_R_EAFBGHGU_F_KXHUPGUC_V_LOXIGKLJ',
+    value=0,
+    field=NV_R_EAFBGHGU_F_KXHUPGUC
+)
+
+NV_R_EAFBGHGU_F_IOJSFZGS = FieldMetadata(
+    name='NV_R_EAFBGHGU_F_IOJSFZGS',
+    msb=1,
+    lsb=1,
+    register=NV_R_EAFBGHGU
+)
+
+NV_R_EAFBGHGU_F_IOJSFZGS_V_UGXUIABB = ValueMetadata(
+    name='NV_R_EAFBGHGU_F_IOJSFZGS_V_UGXUIABB',
+    value=1,
+    field=NV_R_EAFBGHGU_F_IOJSFZGS
+)
+NV_R_EAFBGHGU_F_IOJSFZGS_V_BLTEUOMW = ValueMetadata(
+    name='NV_R_EAFBGHGU_F_IOJSFZGS_V_BLTEUOMW',
+    value=0,
+    field=NV_R_EAFBGHGU_F_IOJSFZGS
+)
+NV_R_EAFBGHGU_F_IOJSFZGS_V_GQHYEKHS = ValueMetadata(
+    name='NV_R_EAFBGHGU_F_IOJSFZGS_V_GQHYEKHS',
+    value=0,
+    field=NV_R_EAFBGHGU_F_IOJSFZGS
+)
+
+NV_R_EAFBGHGU_F_ZQRHMRGE = FieldMetadata(
+    name='NV_R_EAFBGHGU_F_ZQRHMRGE',
+    msb=2,
+    lsb=2,
+    register=NV_R_EAFBGHGU
+)
+
+NV_R_EAFBGHGU_F_ZQRHMRGE_V_BQIUXIKK = ValueMetadata(
+    name='NV_R_EAFBGHGU_F_ZQRHMRGE_V_BQIUXIKK',
+    value=1,
+    field=NV_R_EAFBGHGU_F_ZQRHMRGE
+)
+NV_R_EAFBGHGU_F_ZQRHMRGE_V_GQHYEKHS = ValueMetadata(
+    name='NV_R_EAFBGHGU_F_ZQRHMRGE_V_GQHYEKHS',
+    value=0,
+    field=NV_R_EAFBGHGU_F_ZQRHMRGE
+)
+NV_R_EAFBGHGU_F_ZQRHMRGE_V_MYJRVUAP = ValueMetadata(
+    name='NV_R_EAFBGHGU_F_ZQRHMRGE_V_MYJRVUAP',
+    value=0,
+    field=NV_R_EAFBGHGU_F_ZQRHMRGE
+)
+
+NV_R_EAFBGHGU_F_PNETHNQB = FieldMetadata(
+    name='NV_R_EAFBGHGU_F_PNETHNQB',
+    msb=4,
+    lsb=4,
+    register=NV_R_EAFBGHGU
+)
+
+NV_R_EAFBGHGU_F_PNETHNQB_FALSE = ValueMetadata(
+    name='NV_R_EAFBGHGU_F_PNETHNQB_FALSE',
+    value=0,
+    field=NV_R_EAFBGHGU_F_PNETHNQB
+)
+NV_R_EAFBGHGU_F_PNETHNQB_V_GQHYEKHS = ValueMetadata(
+    name='NV_R_EAFBGHGU_F_PNETHNQB_V_GQHYEKHS',
+    value=1,
+    field=NV_R_EAFBGHGU_F_PNETHNQB
+)
+NV_R_EAFBGHGU_F_PNETHNQB_TRUE = ValueMetadata(
+    name='NV_R_EAFBGHGU_F_PNETHNQB_TRUE',
+    value=1,
+    field=NV_R_EAFBGHGU_F_PNETHNQB
+)
+
+NV_R_EAFBGHGU_F_AOYOFJTG = FieldMetadata(
+    name='NV_R_EAFBGHGU_F_AOYOFJTG',
+    msb=3,
+    lsb=3,
+    register=NV_R_EAFBGHGU
+)
+
+NV_R_EAFBGHGU_F_AOYOFJTG_FALSE = ValueMetadata(
+    name='NV_R_EAFBGHGU_F_AOYOFJTG_FALSE',
+    value=0,
+    field=NV_R_EAFBGHGU_F_AOYOFJTG
+)
+NV_R_EAFBGHGU_F_AOYOFJTG_V_GQHYEKHS = ValueMetadata(
+    name='NV_R_EAFBGHGU_F_AOYOFJTG_V_GQHYEKHS',
+    value=0,
+    field=NV_R_EAFBGHGU_F_AOYOFJTG
+)
+NV_R_EAFBGHGU_F_AOYOFJTG_TRUE = ValueMetadata(
+    name='NV_R_EAFBGHGU_F_AOYOFJTG_TRUE',
+    value=1,
+    field=NV_R_EAFBGHGU_F_AOYOFJTG
+)
+
+NV_R_EAFBGHGU_F_UABAPVZL = FieldMetadata(
+    name='NV_R_EAFBGHGU_F_UABAPVZL',
+    msb=5,
+    lsb=5,
+    register=NV_R_EAFBGHGU
+)
+
+NV_R_EAFBGHGU_F_UABAPVZL_FALSE = ValueMetadata(
+    name='NV_R_EAFBGHGU_F_UABAPVZL_FALSE',
+    value=0,
+    field=NV_R_EAFBGHGU_F_UABAPVZL
+)
+NV_R_EAFBGHGU_F_UABAPVZL_V_GQHYEKHS = ValueMetadata(
+    name='NV_R_EAFBGHGU_F_UABAPVZL_V_GQHYEKHS',
+    value=1,
+    field=NV_R_EAFBGHGU_F_UABAPVZL
+)
+NV_R_EAFBGHGU_F_UABAPVZL_TRUE = ValueMetadata(
+    name='NV_R_EAFBGHGU_F_UABAPVZL_TRUE',
+    value=1,
+    field=NV_R_EAFBGHGU_F_UABAPVZL
+)
+
+NV_R_EAFBGHGU_F_TZOUPFAH = FieldMetadata(
+    name='NV_R_EAFBGHGU_F_TZOUPFAH',
+    msb=31,
+    lsb=16,
+    register=NV_R_EAFBGHGU
+)
+
+NV_R_EAFBGHGU_F_TZOUPFAH_V_GQHYEKHS = ValueMetadata(
+    name='NV_R_EAFBGHGU_F_TZOUPFAH_V_GQHYEKHS',
+    value=0,
+    field=NV_R_EAFBGHGU_F_TZOUPFAH
+)
+
+NV_R_YNQIPOML = RegisterMetadata(
+    name='NV_R_YNQIPOML',
+    address=0x84,
+    zero_based=True
+)
+
+NV_R_YNQIPOML_F_MRIBDGQU = FieldMetadata(
+    name='NV_R_YNQIPOML_F_MRIBDGQU',
+    msb=31,
+    lsb=6,
+    register=NV_R_YNQIPOML
+)
+
+NV_R_YNQIPOML_F_MRIBDGQU_V_GQHYEKHS = ValueMetadata(
+    name='NV_R_YNQIPOML_F_MRIBDGQU_V_GQHYEKHS',
+    value=0,
+    field=NV_R_YNQIPOML_F_MRIBDGQU
+)
+
+NV_R_YNQIPOML_F_BFDBQIMK = FieldMetadata(
+    name='NV_R_YNQIPOML_F_BFDBQIMK',
+    msb=4,
+    lsb=0,
+    register=NV_R_YNQIPOML
+)
+
+NV_R_YNQIPOML_F_BFDBQIMK_V_GQHYEKHS = ValueMetadata(
+    name='NV_R_YNQIPOML_F_BFDBQIMK_V_GQHYEKHS',
+    value=0,
+    field=NV_R_YNQIPOML_F_BFDBQIMK
+)
+
+NV_R_YNQIPOML_F_HOQTNCLR = FieldMetadata(
+    name='NV_R_YNQIPOML_F_HOQTNCLR',
+    msb=5,
+    lsb=5,
+    register=NV_R_YNQIPOML
+)
+
+NV_R_YNQIPOML_F_HOQTNCLR_V_GQHYEKHS = ValueMetadata(
+    name='NV_R_YNQIPOML_F_HOQTNCLR_V_GQHYEKHS',
+    value=0,
+    field=NV_R_YNQIPOML_F_HOQTNCLR
+)
+
+NV_R_XZLCWZJP = RegisterMetadata(
+    name='NV_R_XZLCWZJP',
+    address=0x88,
+    zero_based=True
+)
+
+NV_R_XZLCWZJP_F_GKYMZZLL = FieldMetadata(
+    name='NV_R_XZLCWZJP_F_GKYMZZLL',
+    msb=13,
+    lsb=0,
+    register=NV_R_XZLCWZJP
+)
+
+NV_R_XZLCWZJP_F_GKYMZZLL_V_GQHYEKHS = ValueMetadata(
+    name='NV_R_XZLCWZJP_F_GKYMZZLL_V_GQHYEKHS',
+    value=0,
+    field=NV_R_XZLCWZJP_F_GKYMZZLL
+)
+
+NV_R_XZLCWZJP_F_JDVBXKWG = FieldMetadata(
+    name='NV_R_XZLCWZJP_F_JDVBXKWG',
+    msb=31,
+    lsb=29,
+    register=NV_R_XZLCWZJP
+)
+
+NV_R_XZLCWZJP_F_JDVBXKWG_V_GQHYEKHS = ValueMetadata(
+    name='NV_R_XZLCWZJP_F_JDVBXKWG_V_GQHYEKHS',
+    value=0,
+    field=NV_R_XZLCWZJP_F_JDVBXKWG
+)
+
+NV_R_XZLCWZJP_F_ZZLDLFNR = FieldMetadata(
+    name='NV_R_XZLCWZJP_F_ZZLDLFNR',
+    msb=21,
+    lsb=14,
+    register=NV_R_XZLCWZJP
+)
+
+NV_R_XZLCWZJP_F_ZZLDLFNR_V_GQHYEKHS = ValueMetadata(
+    name='NV_R_XZLCWZJP_F_ZZLDLFNR_V_GQHYEKHS',
+    value=0,
+    field=NV_R_XZLCWZJP_F_ZZLDLFNR
+)
+
+NV_R_XZLCWZJP_F_BYFDEEGI = FieldMetadata(
+    name='NV_R_XZLCWZJP_F_BYFDEEGI',
+    msb=28,
+    lsb=25,
+    register=NV_R_XZLCWZJP
+)
+
+NV_R_XZLCWZJP_F_BYFDEEGI_V_GQHYEKHS = ValueMetadata(
+    name='NV_R_XZLCWZJP_F_BYFDEEGI_V_GQHYEKHS',
+    value=0,
+    field=NV_R_XZLCWZJP_F_BYFDEEGI
+)
+
+NV_R_XZLCWZJP_F_GHWVPATW = FieldMetadata(
+    name='NV_R_XZLCWZJP_F_GHWVPATW',
+    msb=24,
+    lsb=22,
+    register=NV_R_XZLCWZJP
+)
+
+NV_R_XZLCWZJP_F_GHWVPATW_V_GQHYEKHS = ValueMetadata(
+    name='NV_R_XZLCWZJP_F_GHWVPATW_V_GQHYEKHS',
+    value=0,
+    field=NV_R_XZLCWZJP_F_GHWVPATW
+)
+
 NV_R_YOXQNARR = RegisterMetadata(
     name='NV_R_YOXQNARR',
     address=0x824,
@@ -4320,5 +5315,345 @@ NV_R_XVCZKKIN_F_DSLRASHZ = FieldMetadata(
     msb=7,
     lsb=7,
     register=NV_R_XVCZKKIN
+)
+
+NV_R_TXZRQMIS = RegisterMetadata(
+    name='NV_R_TXZRQMIS',
+    address=0xa20,
+    zero_based=True
+)
+
+NV_R_TXZRQMIS_F_EHEOOGXE = FieldMetadata(
+    name='NV_R_TXZRQMIS_F_EHEOOGXE',
+    msb=28,
+    lsb=28,
+    register=NV_R_TXZRQMIS
+)
+
+NV_R_TXZRQMIS_F_DWIXJOOU = FieldMetadata(
+    name='NV_R_TXZRQMIS_F_DWIXJOOU',
+    msb=16,
+    lsb=16,
+    register=NV_R_TXZRQMIS
+)
+
+NV_R_TXZRQMIS_F_RICODIPH = FieldMetadata(
+    name='NV_R_TXZRQMIS_F_RICODIPH',
+    msb=17,
+    lsb=17,
+    register=NV_R_TXZRQMIS
+)
+
+NV_R_TXZRQMIS_F_KCNHGIGR = FieldMetadata(
+    name='NV_R_TXZRQMIS_F_KCNHGIGR',
+    msb=18,
+    lsb=18,
+    register=NV_R_TXZRQMIS
+)
+
+NV_R_TXZRQMIS_F_FABKXOHS = FieldMetadata(
+    name='NV_R_TXZRQMIS_F_FABKXOHS',
+    msb=19,
+    lsb=19,
+    register=NV_R_TXZRQMIS
+)
+
+NV_R_TXZRQMIS_F_PFXOIGKT = FieldMetadata(
+    name='NV_R_TXZRQMIS_F_PFXOIGKT',
+    msb=20,
+    lsb=20,
+    register=NV_R_TXZRQMIS
+)
+
+NV_R_TXZRQMIS_F_TQSMCOLW = FieldMetadata(
+    name='NV_R_TXZRQMIS_F_TQSMCOLW',
+    msb=21,
+    lsb=21,
+    register=NV_R_TXZRQMIS
+)
+
+NV_R_TXZRQMIS_F_QSJFSZJN = FieldMetadata(
+    name='NV_R_TXZRQMIS_F_QSJFSZJN',
+    msb=29,
+    lsb=29,
+    register=NV_R_TXZRQMIS
+)
+
+NV_R_TXZRQMIS_F_BISFAZJP = FieldMetadata(
+    name='NV_R_TXZRQMIS_F_BISFAZJP',
+    msb=31,
+    lsb=31,
+    register=NV_R_TXZRQMIS
+)
+
+NV_R_TXZRQMIS_F_MSEOHMEE = FieldMetadata(
+    name='NV_R_TXZRQMIS_F_MSEOHMEE',
+    msb=0,
+    lsb=0,
+    register=NV_R_TXZRQMIS
+)
+
+NV_R_TXZRQMIS_F_YRPPZFIU = FieldMetadata(
+    name='NV_R_TXZRQMIS_F_YRPPZFIU',
+    msb=1,
+    lsb=1,
+    register=NV_R_TXZRQMIS
+)
+
+NV_R_TXZRQMIS_F_VEWUEYFC = FieldMetadata(
+    name='NV_R_TXZRQMIS_F_VEWUEYFC',
+    msb=2,
+    lsb=2,
+    register=NV_R_TXZRQMIS
+)
+
+NV_R_TXZRQMIS_F_CEIGXZZV = FieldMetadata(
+    name='NV_R_TXZRQMIS_F_CEIGXZZV',
+    msb=3,
+    lsb=3,
+    register=NV_R_TXZRQMIS
+)
+
+NV_R_TXZRQMIS_F_GFYMEQWP = FieldMetadata(
+    name='NV_R_TXZRQMIS_F_GFYMEQWP',
+    msb=4,
+    lsb=4,
+    register=NV_R_TXZRQMIS
+)
+
+NV_R_TXZRQMIS_F_VVHFTONY = FieldMetadata(
+    name='NV_R_TXZRQMIS_F_VVHFTONY',
+    msb=5,
+    lsb=5,
+    register=NV_R_TXZRQMIS
+)
+
+NV_R_TXZRQMIS_F_LFYFVWFF = FieldMetadata(
+    name='NV_R_TXZRQMIS_F_LFYFVWFF',
+    msb=6,
+    lsb=6,
+    register=NV_R_TXZRQMIS
+)
+
+NV_R_TXZRQMIS_F_FCGRXRLL = FieldMetadata(
+    name='NV_R_TXZRQMIS_F_FCGRXRLL',
+    msb=7,
+    lsb=7,
+    register=NV_R_TXZRQMIS
+)
+
+NV_R_TXZRQMIS_F_OOPYSRBQ = FieldMetadata(
+    name='NV_R_TXZRQMIS_F_OOPYSRBQ',
+    msb=24,
+    lsb=24,
+    register=NV_R_TXZRQMIS
+)
+
+NV_R_EOGZWEKO = RegisterMetadata(
+    name='NV_R_EOGZWEKO',
+    address=0xa24,
+    zero_based=True
+)
+
+NV_R_EOGZWEKO_F_ALVWAFLK = FieldMetadata(
+    name='NV_R_EOGZWEKO_F_ALVWAFLK',
+    msb=16,
+    lsb=16,
+    register=NV_R_EOGZWEKO
+)
+
+NV_R_EOGZWEKO_F_NFPXYTMN = FieldMetadata(
+    name='NV_R_EOGZWEKO_F_NFPXYTMN',
+    msb=24,
+    lsb=24,
+    register=NV_R_EOGZWEKO
+)
+
+NV_R_EOGZWEKO_F_TLDVUHMF = FieldMetadata(
+    name='NV_R_EOGZWEKO_F_TLDVUHMF',
+    msb=25,
+    lsb=25,
+    register=NV_R_EOGZWEKO
+)
+
+NV_R_EOGZWEKO_F_ANWOMZQD = FieldMetadata(
+    name='NV_R_EOGZWEKO_F_ANWOMZQD',
+    msb=26,
+    lsb=26,
+    register=NV_R_EOGZWEKO
+)
+
+NV_R_EOGZWEKO_F_GFXZYPJK = FieldMetadata(
+    name='NV_R_EOGZWEKO_F_GFXZYPJK',
+    msb=27,
+    lsb=27,
+    register=NV_R_EOGZWEKO
+)
+
+NV_R_EOGZWEKO_F_YEEQNERI = FieldMetadata(
+    name='NV_R_EOGZWEKO_F_YEEQNERI',
+    msb=28,
+    lsb=28,
+    register=NV_R_EOGZWEKO
+)
+
+NV_R_EOGZWEKO_F_JJVFZXUG = FieldMetadata(
+    name='NV_R_EOGZWEKO_F_JJVFZXUG',
+    msb=29,
+    lsb=29,
+    register=NV_R_EOGZWEKO
+)
+
+NV_R_EOGZWEKO_F_DOYPBASB = FieldMetadata(
+    name='NV_R_EOGZWEKO_F_DOYPBASB',
+    msb=30,
+    lsb=30,
+    register=NV_R_EOGZWEKO
+)
+
+NV_R_EOGZWEKO_F_EARSPDHI = FieldMetadata(
+    name='NV_R_EOGZWEKO_F_EARSPDHI',
+    msb=6,
+    lsb=6,
+    register=NV_R_EOGZWEKO
+)
+
+NV_R_EOGZWEKO_F_OZYOEUPI = FieldMetadata(
+    name='NV_R_EOGZWEKO_F_OZYOEUPI',
+    msb=7,
+    lsb=7,
+    register=NV_R_EOGZWEKO
+)
+
+NV_R_EOGZWEKO_F_HZKNOHBM = FieldMetadata(
+    name='NV_R_EOGZWEKO_F_HZKNOHBM',
+    msb=8,
+    lsb=8,
+    register=NV_R_EOGZWEKO
+)
+
+NV_R_EOGZWEKO_F_USLZAYTM = FieldMetadata(
+    name='NV_R_EOGZWEKO_F_USLZAYTM',
+    msb=9,
+    lsb=9,
+    register=NV_R_EOGZWEKO
+)
+
+NV_R_EOGZWEKO_F_STCYUEBD = FieldMetadata(
+    name='NV_R_EOGZWEKO_F_STCYUEBD',
+    msb=10,
+    lsb=10,
+    register=NV_R_EOGZWEKO
+)
+
+NV_R_EOGZWEKO_F_BIWISSYR = FieldMetadata(
+    name='NV_R_EOGZWEKO_F_BIWISSYR',
+    msb=11,
+    lsb=11,
+    register=NV_R_EOGZWEKO
+)
+
+NV_R_EOGZWEKO_F_TXICPYHA = FieldMetadata(
+    name='NV_R_EOGZWEKO_F_TXICPYHA',
+    msb=0,
+    lsb=0,
+    register=NV_R_EOGZWEKO
+)
+
+NV_R_EOGZWEKO_F_LRGJOETR = FieldMetadata(
+    name='NV_R_EOGZWEKO_F_LRGJOETR',
+    msb=1,
+    lsb=1,
+    register=NV_R_EOGZWEKO
+)
+
+NV_R_EOGZWEKO_F_WGZZDHKM = FieldMetadata(
+    name='NV_R_EOGZWEKO_F_WGZZDHKM',
+    msb=2,
+    lsb=2,
+    register=NV_R_EOGZWEKO
+)
+
+NV_R_EOGZWEKO_F_NHCPVEZK = FieldMetadata(
+    name='NV_R_EOGZWEKO_F_NHCPVEZK',
+    msb=3,
+    lsb=3,
+    register=NV_R_EOGZWEKO
+)
+
+NV_R_EOGZWEKO_F_EOCTWWEZ = FieldMetadata(
+    name='NV_R_EOGZWEKO_F_EOCTWWEZ',
+    msb=4,
+    lsb=4,
+    register=NV_R_EOGZWEKO
+)
+
+NV_R_EOGZWEKO_F_ZUHKCFPJ = FieldMetadata(
+    name='NV_R_EOGZWEKO_F_ZUHKCFPJ',
+    msb=5,
+    lsb=5,
+    register=NV_R_EOGZWEKO
+)
+
+NV_R_CIYQPTUP = RegisterMetadata(
+    name='NV_R_CIYQPTUP',
+    address=0xa28,
+    zero_based=True
+)
+
+NV_R_CIYQPTUP_F_IUBXRCLI = FieldMetadata(
+    name='NV_R_CIYQPTUP_F_IUBXRCLI',
+    msb=0,
+    lsb=0,
+    register=NV_R_CIYQPTUP
+)
+
+NV_R_CIYQPTUP_F_TCFWDTOD = FieldMetadata(
+    name='NV_R_CIYQPTUP_F_TCFWDTOD',
+    msb=1,
+    lsb=1,
+    register=NV_R_CIYQPTUP
+)
+
+NV_R_CIYQPTUP_F_FFMHGIND = FieldMetadata(
+    name='NV_R_CIYQPTUP_F_FFMHGIND',
+    msb=2,
+    lsb=2,
+    register=NV_R_CIYQPTUP
+)
+
+NV_R_CIYQPTUP_F_DEXUDPYB = FieldMetadata(
+    name='NV_R_CIYQPTUP_F_DEXUDPYB',
+    msb=3,
+    lsb=3,
+    register=NV_R_CIYQPTUP
+)
+
+NV_R_CIYQPTUP_F_RXGFIWBE = FieldMetadata(
+    name='NV_R_CIYQPTUP_F_RXGFIWBE',
+    msb=4,
+    lsb=4,
+    register=NV_R_CIYQPTUP
+)
+
+NV_R_CIYQPTUP_F_TMCDLMLW = FieldMetadata(
+    name='NV_R_CIYQPTUP_F_TMCDLMLW',
+    msb=5,
+    lsb=5,
+    register=NV_R_CIYQPTUP
+)
+
+NV_R_CIYQPTUP_F_XZSHRKNJ = FieldMetadata(
+    name='NV_R_CIYQPTUP_F_XZSHRKNJ',
+    msb=6,
+    lsb=6,
+    register=NV_R_CIYQPTUP
+)
+
+NV_R_CIYQPTUP_F_PJENMGJZ = FieldMetadata(
+    name='NV_R_CIYQPTUP_F_PJENMGJZ',
+    msb=7,
+    lsb=7,
+    register=NV_R_CIYQPTUP
 )
 

@@ -260,3 +260,8 @@ NV_R_LPKLJSFO = RegisterMetadata(
     address=0x149c
 )
 
+NV_R_DHZFNGIB = RegisterMetadata(
+    name='NV_R_DHZFNGIB',
+    address=0x5a8
+)
+

@@ -29,6 +29,7 @@ from utils import DeviceField, FileRaw, FileMap
 from .defines import *
 
 from utils import platform_config
+from utils.sysfs import sysfs_get_reset_method, sysfs_set_reset_method
 
 NV_XVE_DEV_CTRL = 0x4
 NV_XVE_BAR0 = 0x10
@@ -512,6 +513,12 @@ class PciDevice(Device):
         if not os.path.exists(module_path):
             return None
         return os.path.basename(os.readlink(module_path))
+
+    def sysfs_get_reset_method(self):
+        return sysfs_get_reset_method(self.dev_path)
+
+    def sysfs_set_reset_method(self, method):
+        sysfs_set_reset_method(self.dev_path, method)
 
     def sysfs_reset(self):
         reset_path = os.path.join(self.dev_path, "reset")
