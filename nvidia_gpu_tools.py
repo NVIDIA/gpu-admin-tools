@@ -3554,7 +3554,7 @@ class Gpu(NvidiaDevice):
                 if self.is_sxm and self.has_c2c:
                     self.name = "VR"
                 elif self.is_sxm:
-                    self.name = "R100"
+                    self.name = "HGX-RUBIN"
 
         self._save_cfg_space()
         self.init_priv_ring()
