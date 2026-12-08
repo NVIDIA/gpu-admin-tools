@@ -52,6 +52,9 @@ class NvlinkAuto(GpuUnitAutoBase):
                 return LagunaNvlink(device)
             return None
 
+        if not device.has_nvlink:
+            return None
+
         if device.is_rubin_plus:
             from gpu.units.nvlink_rubin import RubinNvlink
             return RubinNvlink(device)
@@ -64,11 +67,8 @@ class NvlinkAuto(GpuUnitAutoBase):
             from gpu.units.nvlink_hopper import HopperNvlink
             return HopperNvlink(device)
 
-        if device.is_ampere_100:
-            from gpu.units.nvlink_ampere import AmpereNvlink
-            return AmpereNvlink(device)
-
-        return None
+        from gpu.units.nvlink_ampere import AmpereNvlink
+        return AmpereNvlink(device)
 
 
 class GpuC2CAuto(GpuUnitAutoBase):

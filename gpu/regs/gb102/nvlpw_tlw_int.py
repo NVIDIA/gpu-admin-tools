@@ -24,8 +24,9 @@
 from gpu.regs.core import RegisterMetadata, FieldMetadata, ValueMetadata, ArrayMetadata, DeviceMetadata
 
 
-# Registers identical to gb100
+# Definitions identical to gb100
 from gpu.regs.gb100.nvlpw_tlw_int import (
+    NV_D_MJGDFROQ,
     NV_R_LEPKDYHY,
     NV_R_LEPKDYHY_F_RENHONDR,
     NV_R_LEPKDYHY_F_RENHONDR_DISABLED,
@@ -5975,6 +5976,7 @@ from gpu.regs.gb100.nvlpw_tlw_int import (
     NV_R_TKPSJWRS_F_OXRIIBJF,
     NV_R_TKPSJWRS_F_OXRIIBJF_V_QSVURWUS,
     NV_R_TKPSJWRS_F_OXRIIBJF_V_YKAVEOMS,
+    NV_D_QVKSQMNO,
     NV_R_AVHUREZR,
     NV_R_AVHUREZR_F_CIVTRHMQ,
     NV_R_AVHUREZR_F_CIVTRHMQ_V_GQHYEKHS,
@@ -6596,6 +6598,7 @@ from gpu.regs.gb100.nvlpw_tlw_int import (
     NV_R_IHKHPZTP,
     NV_R_IHKHPZTP_F_NVAHTJZE,
     NV_R_IHKHPZTP_F_NVAHTJZE_V_GQHYEKHS,
+    NV_D_EKRUDUUQ,
     NV_R_RKPRIBDQ,
     NV_R_RKPRIBDQ_F_CIVTRHMQ,
     NV_R_RKPRIBDQ_F_CIVTRHMQ_V_GQHYEKHS,
@@ -7217,6 +7220,7 @@ from gpu.regs.gb100.nvlpw_tlw_int import (
     NV_R_ERWOEIWX,
     NV_R_ERWOEIWX_F_NVAHTJZE,
     NV_R_ERWOEIWX_F_NVAHTJZE_V_GQHYEKHS,
+    NV_D_NNOAONDN,
     NV_R_FQACALRK,
     NV_R_FQACALRK_F_PSNXVLOM,
     NV_R_FQACALRK_F_PSNXVLOM_DISABLE,
@@ -7839,6 +7843,7 @@ from gpu.regs.gb100.nvlpw_tlw_int import (
     NV_R_NJRISXKP,
     NV_R_NJRISXKP_DATA,
     NV_R_NJRISXKP_DATA_V_GQHYEKHS,
+    NV_D_ORHINBJT,
     NV_R_LYZIUETZ,
     NV_R_LYZIUETZ_F_PSNXVLOM,
     NV_R_LYZIUETZ_F_PSNXVLOM_DISABLE,
@@ -8461,36 +8466,5 @@ from gpu.regs.gb100.nvlpw_tlw_int import (
     NV_R_QOOYVFAU,
     NV_R_QOOYVFAU_DATA,
     NV_R_QOOYVFAU_DATA_V_GQHYEKHS,
-)
-
-# Device definitions
-NV_D_MJGDFROQ = DeviceMetadata(
-    name='NV_D_MJGDFROQ',
-    start_address=0x0,
-    end_address=0x1fff
-)
-
-NV_D_QVKSQMNO = DeviceMetadata(
-    name='NV_D_QVKSQMNO',
-    start_address=0x2000,
-    end_address=0x27ff
-)
-
-NV_D_EKRUDUUQ = DeviceMetadata(
-    name='NV_D_EKRUDUUQ',
-    start_address=0x2800,
-    end_address=0x2fff
-)
-
-NV_D_NNOAONDN = DeviceMetadata(
-    name='NV_D_NNOAONDN',
-    start_address=0x4000,
-    end_address=0x47ff
-)
-
-NV_D_ORHINBJT = DeviceMetadata(
-    name='NV_D_ORHINBJT',
-    start_address=0x4800,
-    end_address=0x4fff
 )
 

@@ -24,8 +24,9 @@
 from gpu.regs.core import RegisterMetadata, FieldMetadata, ValueMetadata, ArrayMetadata, DeviceMetadata
 
 
-# Registers identical to gb100
+# Definitions identical to gb100
 from gpu.regs.gb100.fbhub_int import (
+    NV_D_KLQTBBNT,
     NV_R_SRJKOMXE,
     NV_R_SRJKOMXE_STATUS,
     NV_R_SRJKOMXE_STATUS_V_GQHYEKHS,
@@ -47,12 +48,5 @@ from gpu.regs.gr100.fbhub_int import (
     NV_R_DMEEHHXS,
     NV_R_DMEEHHXS_STATUS,
     NV_R_DMEEHHXS_STATUS_V_GQHYEKHS,
-)
-
-# Device definitions
-NV_D_KLQTBBNT = DeviceMetadata(
-    name='NV_D_KLQTBBNT',
-    start_address=0x8a0000,
-    end_address=0x8a1fff
 )
 

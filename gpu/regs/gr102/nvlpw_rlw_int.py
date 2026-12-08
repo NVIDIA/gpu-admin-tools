@@ -24,8 +24,9 @@
 from gpu.regs.core import RegisterMetadata, FieldMetadata, ValueMetadata, ArrayMetadata, DeviceMetadata
 
 
-# Registers identical to gb100
+# Definitions identical to gb100
 from gpu.regs.gb100.nvlpw_rlw_int import (
+    NV_D_RSPOSEVV,
     NV_R_OOPYVCGE,
     NV_R_OOPYVCGE_F_MLORBBEX,
     NV_R_OOPYVCGE_F_MLORBBEX_V_GQHYEKHS,
@@ -4301,6 +4302,7 @@ from gpu.regs.gb100.nvlpw_rlw_int import (
     NV_R_HKZXLDGA_ENABLE,
     NV_R_HKZXLDGA_ENABLE_DISABLE,
     NV_R_HKZXLDGA_ENABLE_ENABLE,
+    NV_D_NIWOJMLN,
     NV_R_YGSELMEN,
     NV_R_YGSELMEN_F_GWLTCGNI,
     NV_R_YGSELMEN_F_GWLTCGNI_V_GQHYEKHS,
@@ -4395,6 +4397,7 @@ from gpu.regs.gb100.nvlpw_rlw_int import (
     NV_R_QVJJIEKI,
     NV_R_QVJJIEKI_ENABLE,
     NV_R_QVJJIEKI_ENABLE_V_GQHYEKHS,
+    NV_D_XNDKQIHB,
     NV_R_ONDEPSGL,
     NV_R_ONDEPSGL_F_DFFUDFZK,
     NV_R_ONDEPSGL_F_DFFUDFZK_OFF,
@@ -4539,6 +4542,7 @@ from gpu.regs.gb100.nvlpw_rlw_int import (
     NV_R_YYRRITJD_F_OWTZHYZT_V_GQHYEKHS,
     NV_R_YYRRITJD_VALID,
     NV_R_YYRRITJD_VALID_V_GQHYEKHS,
+    NV_D_IEEHDDEA,
     NV_R_LRQUKHBV,
     NV_R_LRQUKHBV_F_WYYZABJE,
     NV_R_LRQUKHBV_F_WYYZABJE_V_GQHYEKHS,
@@ -4786,6 +4790,7 @@ from gpu.regs.gb100.nvlpw_rlw_int import (
     NV_R_NURMIEYG_F_XFTGHEPH_V_KEWIIVAJ,
     NV_R_NURMIEYG_F_XFTGHEPH_V_UXWAYBQY,
     NV_R_NURMIEYG_F_XFTGHEPH_V_NBHTICHP,
+    NV_D_VCFPOUQK,
     NV_R_HJVKAOYL,
     NV_R_HJVKAOYL_F_ZBLXMTGW,
     NV_R_HJVKAOYL_F_ZBLXMTGW_DISABLE,
@@ -5029,6 +5034,7 @@ from gpu.regs.gb100.nvlpw_rlw_int import (
     NV_R_IHWGERAR_F_AMRNHJIO_V_GQHYEKHS,
     NV_R_IHWGERAR_VALID,
     NV_R_IHWGERAR_VALID_V_GQHYEKHS,
+    NV_D_TZOABGWQ,
     NV_R_SPXAJOPW,
     NV_R_SPXAJOPW_F_MLUAYEEO,
     NV_R_SPXAJOPW_F_MLUAYEEO_V_GQHYEKHS,
@@ -9110,42 +9116,5 @@ from gpu.regs.gr100.nvlpw_rlw_int import (
     NV_R_OKZRNOXA,
     NV_R_OKZRNOXA_DATA,
     NV_R_OKZRNOXA_DATA_V_GQHYEKHS,
-)
-
-# Device definitions
-NV_D_RSPOSEVV = DeviceMetadata(
-    name='NV_D_RSPOSEVV',
-    start_address=0x0,
-    end_address=0xfff
-)
-
-NV_D_NIWOJMLN = DeviceMetadata(
-    name='NV_D_NIWOJMLN',
-    start_address=0x2000,
-    end_address=0x2fff
-)
-
-NV_D_XNDKQIHB = DeviceMetadata(
-    name='NV_D_XNDKQIHB',
-    start_address=0x5000,
-    end_address=0x5fff
-)
-
-NV_D_IEEHDDEA = DeviceMetadata(
-    name='NV_D_IEEHDDEA',
-    start_address=0x1000,
-    end_address=0x1fff
-)
-
-NV_D_VCFPOUQK = DeviceMetadata(
-    name='NV_D_VCFPOUQK',
-    start_address=0x3000,
-    end_address=0x3fff
-)
-
-NV_D_TZOABGWQ = DeviceMetadata(
-    name='NV_D_TZOABGWQ',
-    start_address=0x4000,
-    end_address=0x4fff
 )
 

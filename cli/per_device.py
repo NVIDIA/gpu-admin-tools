@@ -33,6 +33,7 @@ def main_per_device(device, opts):
     if opts.reset_with_sbr:
         if not device.parent.is_bridge():
             error("Cannot reset the GPU with SBR as the upstream bridge is not accessible")
+            return False
         else:
             device.reset_with_sbr()
 

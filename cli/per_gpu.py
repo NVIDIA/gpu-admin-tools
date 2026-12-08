@@ -51,8 +51,8 @@ class PageInfo(object):
 
 def gpu_dma_test(gpu, verify_reads=True, verify_writes=True):
     if platform_config.is_windows:
-        error("%s DMA test on Windows is not supported currently", gpu)
-        return
+        error(f"{gpu} DMA test on Windows is not supported currently")
+        return False
 
     import ctypes
     import mmap
@@ -84,6 +84,7 @@ def gpu_dma_test(gpu, verify_reads=True, verify_writes=True):
     last_debug = start
     buffers = []
     chunk_size = 8 * 1024 * 1024
+    passed = True
 
     min_pa = 2**128
     max_pa = 0
@@ -99,12 +100,12 @@ def gpu_dma_test(gpu, verify_reads=True, verify_writes=True):
     while True:
         try:
             buf = mmap.mmap(-1, chunk_size)
-        except Exception as err:
-            if chunk_size == 4096:
+        except Exception:
+            if chunk_size <= page_size:
                 info("Cannot allocate any more memory")
-                return
+                return passed
             info("Failed to allocate %d bytes, retrying with half the size", chunk_size)
-            chunk_size /= 2
+            chunk_size //= 2
             continue
 
         # Hold onto the memory so that it cannot be allocated again
@@ -131,6 +132,7 @@ def gpu_dma_test(gpu, verify_reads=True, verify_writes=True):
                 gpu_data = sysmem_read(pa)
                 if gpu_data != 0xabababab:
                     error("VA 0x{:x} PA 0x{:x} GPU didn't read expected data after CPU write, saw 0x{:x}".format(va, pa, gpu_data))
+                    passed = False
 
             if verify_writes:
                 sysmem_write(pa, 0xbcbcbcbc)
@@ -138,8 +140,10 @@ def gpu_dma_test(gpu, verify_reads=True, verify_writes=True):
                 cpu_data = int_from_data(buf[offset : offset + 4], 4)
                 if cpu_data != 0xbcbcbcbc:
                     error("PA 0x{:x} CPU didn't read expected data after GPU write, saw 0x{:x}".format(pa, cpu_data))
+                    passed = False
                 if gpu_data_2 != 0xbcbcbcbc:
                     error("PA 0x{:x} GPU didn't read expected data after GPU write, saw 0x{:x}".format(pa, gpu_data_2))
+                    passed = False
 
             if perf_counter() - last_debug > 1:
                 last_debug = perf_counter()
@@ -312,14 +316,16 @@ def main_per_gpu(gpu, opts):
             gpu.clear_memory()
 
         else:
-            error("Clearing memory not supported on %s", gpu)
+            error(f"Clearing memory not supported on {gpu}")
+            return False
 
 
     if opts.force_ecc_on_after_reset:
         if gpu.is_forcing_ecc_on_after_reset_supported:
             gpu.force_ecc_on_after_reset()
         else:
-            error("Forcing ECC on after reset not supported on %s", gpu)
+            error(f"Forcing ECC on after reset not supported on {gpu}")
+            return False
 
     if opts.test_ecc_toggle:
         if gpu.is_forcing_ecc_on_after_reset_supported:
@@ -336,6 +342,9 @@ def main_per_gpu(gpu, opts):
             return False
 
     if opts.query_mig_mode:
+        if not gpu.is_mig_mode_supported:
+            error(f"Querying MIG mode is not supported on {gpu}")
+            return False
         mig_state = gpu.query_mig_mode()
         info("%s MIG mode is %s", gpu, "enabled" if mig_state else "disabled")
 
@@ -343,7 +352,8 @@ def main_per_gpu(gpu, opts):
         if gpu.is_mig_mode_supported:
             gpu.set_mig_mode_after_reset(enabled=False)
         else:
-            error("Forcing MIG off after reset not supported on %s", gpu)
+            error(f"Forcing MIG off after reset not supported on {gpu}")
+            return False
 
     if opts.test_mig_toggle:
         if gpu.is_mig_mode_supported:
@@ -361,7 +371,8 @@ def main_per_gpu(gpu, opts):
 
 
     if opts.dma_test:
-        gpu_dma_test(gpu)
+        if not gpu_dma_test(gpu):
+            return False
 
     if opts.read_sysmem_pa is not None:
         addr = opts.read_sysmem_pa

@@ -2553,12 +2553,17 @@ class GpuFalcon(object):
         self.gpu.write(self.base2 + 0x180, 0x1)
 
 class PmuFalcon(GpuFalcon):
-    def __init__(self, gpu):
-        if gpu.is_pmu_reset_in_pmc:
+    fbdma_base = 0x8f4000
+
+    def __init__(self, gpu, *, fbdma=False):
+        cpuctl = NV_PPWR_FALCON_CPUCTL
+        pmc_enable_mask = None
+        if fbdma:
+            cpuctl = self.fbdma_base + (cpuctl & 0xfff)
+            self.no_outside_reset = True
+        elif gpu.is_pmu_reset_in_pmc:
             pmc_enable_mask = NV_PMC_ENABLE_PWR
-        else:
-            pmc_enable_mask = None
-        super(PmuFalcon, self).__init__("pmu", NV_PPWR_FALCON_CPUCTL, gpu, pmc_enable_mask=pmc_enable_mask)
+        super().__init__("pmu", cpuctl, gpu, pmc_enable_mask=pmc_enable_mask)
 
     def reset(self):
         self.gpu.stop_preos()
@@ -2727,9 +2732,11 @@ class SoeFalcon(GpuFalcon):
         super(SoeFalcon, self).__init__("soe", 0x840100, nvswitch, pmc_enable_mask=None)
 
 class OfaFalcon(GpuFalcon):
+    fbdma_base = 0x844000
+
     def __init__(self, gpu):
         self.no_outside_reset = True
-        super().__init__("ofa", 0x844100, gpu)
+        super().__init__("ofa", self.fbdma_base + 0x100, gpu)
 
     @property
     def fbif_ctl(self):
@@ -2778,6 +2785,40 @@ class FspRpc(object):
     def __str__(self):
         return f"{self.device} FSP-RPC"
 
+    def _receive_response(self, timeout):
+        mdata = self.transport.receive_data(timeout)
+        if len(mdata) == 0:
+            return mdata
+
+        # A response that doesn't fit in one packet is split into several MCTP packets. The first one has SOM set and
+        # carries the message header, the following ones only carry an MCTP header and the last one has EOM set.
+        # Read all of them. Otherwise the remaining packets are returned as the response to the next command.
+        # The rest of the message has to arrive within the same timeout as the first packet, so a message that never
+        # ends can't keep the tool waiting.
+        mctp_header = MctpHeader()
+        mctp_header.from_int(mdata[0])
+        packets = 1
+        if mctp_header.som and not mctp_header.eom:
+            deadline = time.monotonic() + timeout
+            while True:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise GpuRpcTimeout(f"{self} timed out after {timeout} s waiting for the end of the MCTP message, got {packets} packets")
+                packet = self.transport.receive_data(remaining)
+                if len(packet) < 2:
+                    raise GpuError(f"{self} empty MCTP continuation payload while waiting for the end of the message")
+                mctp_header.from_int(packet[0])
+                if mctp_header.som:
+                    raise GpuError(f"{self} new MCTP message started before the end of the previous one. Data {[hex(d) for d in packet[:8]]}")
+                mdata = mdata + packet[1:]
+                packets += 1
+                if mctp_header.eom:
+                    break
+
+        if packets > 1:
+            debug(f"{self} reassembled response from {packets} packets, {len(mdata) * 4} bytes")
+
+        return mdata
 
     def send_cmd(self, nvdm_type, data, timeout=5, sync=True, seid=0, receive_ready_timeout=5):
         mctp_header = MctpHeader()
@@ -2813,7 +2854,7 @@ class FspRpc(object):
         if not sync:
             return
 
-        mdata = self.transport.receive_data(timeout)
+        mdata = self._receive_response(timeout)
         msize = len(mdata) * 4
         debug(f"{self} response {[hex(d) for d in mdata]}")
 
@@ -2940,7 +2981,7 @@ class FspRpc(object):
 
     def fbdma_enable(self):
         try:
-            self.send_cmd(0x22, [0x1], timeout=1)
+            return self.send_cmd(0x22, [0x1], timeout=1)
         except GpuRpcTimeout as err:
             if self.device.is_hopper:
                 error(f"{self.device} Enabling DMA timed out. Most likely the GPU needs to be upgraded to FW >=96.00.B3.00.00")
@@ -3749,6 +3790,11 @@ class Gpu(NvidiaDevice):
         return self.is_rubin and self.chip.startswith("gr1")
 
     @property
+    def has_nvlink(self):
+        """Whether this GPU family has a supported NVLink unit."""
+        return self.is_hopper_plus or self.is_ampere_100
+
+    @property
     def has_fsp(self):
         return self.is_hopper_plus
 
@@ -4418,6 +4464,11 @@ class Gpu(NvidiaDevice):
         return self.bar0.write32(offset, data)
 
     def _falcon_dma(self, falcon, address, size, write, sysmem):
+        # GR100 PMU DMA has been verified through bit 47 with a translated IOVA.
+        addr_bits = 48 if self.is_rubin_plus else 47
+        if not self.is_hopper and address + size > (1 << addr_bits):
+            raise ValueError(f"DMA range at {address:#x} with size {size} exceeds the {addr_bits}-bit address limit")
+
         cfg = self.bitfield(falcon.fbif_transcfg)
 
         cfg[2:3] = 0x1
@@ -4436,9 +4487,10 @@ class Gpu(NvidiaDevice):
         self.write(falcon.base_page + 0x110, (address >> 8) & 0xffffffff)
         self.write(falcon.base_page + 0x128, (address >> 40) & 0xffffffff)
 
-        # GPU DMA supports 47-bits, but top bits can be globally forced. This
-        # only works if there are no other DMAs happening at the same time.
-        self.write(0x100f04, (address >> 47) & 0xffffffff)
+        # Hopper uses a global PFB override for DMA address bits above bit 46.
+        # This only works while no other DMA is active.
+        if self.is_hopper:
+            self.write(0x100f04, (address >> 47) & 0xffffffff)
 
         offset = address % 256
         if offset % size != 0:
@@ -4459,7 +4511,8 @@ class Gpu(NvidiaDevice):
 
         self.poll_register("dma done", falcon.base_page + 0x118, value=0x1 << 1, mask=0x1 << 1, timeout=0.1)
 
-        self.write(0x100f04, 0)
+        if self.is_hopper:
+            self.write(0x100f04, 0)
 
     def _falcon_dma_init(self):
         if self.falcon_for_dma:
@@ -4469,12 +4522,19 @@ class Gpu(NvidiaDevice):
 
         if self.is_hopper_plus:
             self._init_fsp_rpc()
-            self.fsp_rpc.fbdma_enable()
+            response = self.fsp_rpc.fbdma_enable()
+            # Older firmware can acknowledge without returning the OFA base.
+            base = response[0] if response else OfaFalcon.fbdma_base
+            if len(response) > 1 or base not in (OfaFalcon.fbdma_base, PmuFalcon.fbdma_base):
+                raise GpuError(f"{self} unsupported FSP DMA response {response!r}")
 
-            if self.read_bad_ok(0x8443c0) >> 16 == 0xbadf:
+            if self.read_bad_ok(base + 0x3c0) >> 16 == 0xbadf:
                 raise GpuError(f"{self} does not support DMA with current FW.")
 
-            falcon = OfaFalcon(self)
+            if base == PmuFalcon.fbdma_base:
+                falcon = PmuFalcon(self, fbdma=True)
+            else:
+                falcon = OfaFalcon(self)
         elif hasattr(self, "gsp"):
             falcon = self.gsp
         else:

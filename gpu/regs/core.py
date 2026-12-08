@@ -397,22 +397,23 @@ class FieldValue:
             return f"{self.name} ({self.field.name}: 0x{self.value:X})"
         return f"{self.field.name}: 0x{self.value:X}"
 
-class LazyModuleDescriptor:
-    """Descriptor for lazy-loaded modules"""
-    def __init__(self, module_path):
-        self.module_path = module_path
-        self.module = None
-
-    def __get__(self, instance, owner):
-        if self.module is None:
-            self.module = importlib.import_module(self.module_path)
-        return self.module
-
 class RegisterInterface:
     """Interface for accessing registers on a GPU"""
     def __init__(self, gpu):
         self.gpu = gpu
+        self._module_paths = {}
         self._setup_lazy_modules()
+
+    def __getattr__(self, name):
+        module_path = vars(self).get("_module_paths", {}).get(name)
+        if module_path is None:
+            raise AttributeError(name)
+        module = importlib.import_module(module_path)
+        setattr(self, name, module)
+        return module
+
+    def __dir__(self):
+        return sorted(set(super().__dir__()) | self._module_paths.keys())
 
     def _setup_lazy_modules(self):
         """Discover and set up lazy-loaded module attributes"""
@@ -432,10 +433,8 @@ class RegisterInterface:
             # Create the full module path
             module_path = f"gpu.regs.{chip}.{module_name}"
 
-            # Check if the module exists
             if self._module_exists(module_path):
-                # Set up a lazy-loaded descriptor for this module
-                setattr(self.__class__, module_name, LazyModuleDescriptor(module_path))
+                self._module_paths[module_name] = module_path
 
     def _discover_modules(self, chip):
         """Discover available modules for the given chip"""

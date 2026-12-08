@@ -33,6 +33,22 @@ Supported CC and BMSAI modes are:
 ##### Debug dump of NVLINK state
 ` sudo python3 ./nvidia_gpu_tools.py --gpu-bdf=45:00.0 --nvlink-debug-dump --log debug`
 
+## MSE response validation
+
+MSE commands drain already-pending messages from the NvWatch mailbox before
+HELLO, then match replies by version, endpoint IDs, context ID, command class
+and opcode. Discarded pending or unrelated messages produce warnings. Draining
+and response matching each have a one-second, 64-message bound. A matching MSE
+error status or invalid payload fails the command; it is not interpreted as a
+link state. Portlist replies must identify the requested group and include its
+states. Debug logs retain bounded headers, lengths, masks and state words.
+
+Use only one NvWatch/MSE client per GPU endpoint at a time. The startup drain
+is not a lock against another client. Randomized nonzero 16-bit context IDs
+reduce reuse across invocations but do not guarantee session uniqueness. The
+currently supported VERSION reply has seven dwords; unrecognized extensions
+fail explicitly. No link IDs are remapped to make a response pass validation.
+
 ## Device discovery and selection
 
 Running the tool without a device operation lists PCI identity information. On

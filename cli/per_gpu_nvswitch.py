@@ -254,21 +254,31 @@ def main_per_gpu_or_nvswitch(device, opts):
 
     if opts.knobs_reset_to_defaults_list:
         if len(device.knob_defaults) == 0:
-            raise ValueError(f"{device} does not support knob reset")
+            error(f"Knob reset is unsupported on {device}")
+            return False
         info(f"{device} {device.knob_defaults}")
 
     if opts.knobs_reset_to_defaults:
         if len(device.knob_defaults) == 0:
-            raise ValueError(f"{device} does not support knob reset")
+            error(f"Knob reset is unsupported on {device}")
+            return False
         info(f"{device} resetting knobs {opts.knobs_reset_to_defaults} to defaults")
         device.knobs_reset_to_defaults(opts.knobs_reset_to_defaults, opts.knobs_reset_to_defaults_assume_no_pending_changes)
 
     if opts.knobs_reset_to_defaults_test:
         if len(device.knob_defaults) == 0:
-            raise ValueError(f"{device} does not support knob reset")
+            error(f"Knob reset is unsupported on {device}")
+            return False
         device.knobs_reset_to_defaults_test()
 
     if opts.nvlink_debug_dump:
+        supported = (
+            (device.is_gpu() and device.is_hopper_plus) or
+            (device.is_nvswitch() and device.is_laguna_plus)
+        )
+        if not supported or not device.is_nvlink_supported:
+            error(f"NVLink debug dumps are unsupported on {device}")
+            return False
         device.nvlink_debug()
 
     if opts.debug_dump_fsp_dmem_logs:

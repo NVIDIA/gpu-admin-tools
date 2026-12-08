@@ -80,8 +80,9 @@ from gpu.regs.gh100.fbpa_int import (
     NV_A_NYBWZNTJ_F_HWFYBREO_V_GQHYEKHS,
 )
 
-# Registers identical to gr100
+# Definitions identical to gr100
 from gpu.regs.gr100.fbpa_int import (
+    NV_D_BXFCDUCX,
     NV_A_RFGFXXJP,
     NV_A_KAKYCVUL,
     NV_A_KAKYCVUL_F_RPLZNTNW,
@@ -376,12 +377,5 @@ from gpu.regs.gr100.fbpa_int import (
     NV_A_QKGXBXMW_F_SNZGXGUL_V_GQHYEKHS,
     NV_A_QKGXBXMW_F_WMYUJFVG,
     NV_A_QKGXBXMW_F_WMYUJFVG_V_GQHYEKHS,
-)
-
-# Device definitions
-NV_D_BXFCDUCX = DeviceMetadata(
-    name='NV_D_BXFCDUCX',
-    start_address=0x7000000,
-    end_address=0x7003fff
 )
 
