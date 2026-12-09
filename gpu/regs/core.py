@@ -25,6 +25,8 @@ import importlib
 import importlib.util
 import os
 
+from utils.gpu_chip import ChipIdentity
+
 
 def _copy_debug_dump(debug_dump):
     if debug_dump is None:
@@ -417,15 +419,7 @@ class RegisterInterface:
 
     def _setup_lazy_modules(self):
         """Discover and set up lazy-loaded module attributes"""
-        chip = self.gpu.chip
-        if chip.startswith("gb2"):
-            # Use gb202 for gb20x
-            chip = "gb202"
-        elif chip == "gb110":
-            chip = "gb100"
-        elif chip == "gb112":
-            chip = "gb102"
-
+        chip = ChipIdentity(chip=self.gpu.chip).register_chip
         modules = self._discover_modules(chip)
 
         # Set up lazy loading for each available module

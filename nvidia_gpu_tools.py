@@ -33,6 +33,7 @@ from pathlib import Path
 from utils import platform_config
 from utils import data_from_int, ints_from_bytearray, read_ints_from_path
 from utils import formatted_tuple_from_data
+from utils.gpu_chip import ChipFamily, GPU_ARCHES
 from gpu.defines import *
 from pci.defines import *
 from pci import PciDevice
@@ -48,11 +49,11 @@ if hasattr(time, "perf_counter"):
 else:
     perf_counter = time.time
 
-GPU_ARCHES = ["unknown", "kepler", "maxwell", "pascal", "volta", "turing", "ampere", "ada", "hopper", "blackwell", "rubin"]
 NVSWITCH_MAP = {
     0x6000a1: {
         "name": "LR10",
         "arch": "limerock",
+        "chip": "lr10",
         "other_falcons": ["soe"],
         "falcons_cfg": {
             "soe": {
@@ -67,6 +68,7 @@ NVSWITCH_MAP = {
     0x7000a1: {
         "name": "NVSwitch_gen3",
         "arch": "laguna",
+        "chip": "ls10",
         "nvlink": {
             "number": 64,
             "links_per_group": 4,
@@ -102,6 +104,7 @@ GPU_MAP = {
     0x0e40a0a2: {
         "name": "K520",
         "arch": "kepler",
+        "chip": "gk104",
         "pmu_reset_in_pmc": True,
         "memory_clear_supported": False,
         "forcing_ecc_on_after_reset_supported": False,
@@ -156,6 +159,7 @@ GPU_MAP = {
     0x0f22d0a1: {
         "name": "K80",
         "arch": "kepler",
+        "chip": "gk110",
         "pmu_reset_in_pmc": True,
         "memory_clear_supported": False,
         "forcing_ecc_on_after_reset_supported": False,
@@ -210,6 +214,7 @@ GPU_MAP = {
     0x124320a1: {
         "name": "M60",
         "arch": "maxwell",
+        "chip": "gm204",
         "pmu_reset_in_pmc": True,
         "memory_clear_supported": False,
         "forcing_ecc_on_after_reset_supported": False,
@@ -252,6 +257,7 @@ GPU_MAP = {
     0x130000a1: {
         "name": "P100",
         "arch": "pascal",
+        "chip": "gp100",
         "pmu_reset_in_pmc": True,
         "memory_clear_supported": False,
         "forcing_ecc_on_after_reset_supported": False,
@@ -300,6 +306,7 @@ GPU_MAP = {
     0x134000a1: {
         "name": "P4",
         "arch": "pascal",
+        "chip": "gp104",
         "pmu_reset_in_pmc": False,
         "memory_clear_supported": False,
         "forcing_ecc_on_after_reset_supported": False,
@@ -343,6 +350,7 @@ GPU_MAP = {
     0x132000a1: {
         "name": "P40",
         "arch": "pascal",
+        "chip": "gp102",
         "pmu_reset_in_pmc": False,
         "memory_clear_supported": False,
         "forcing_ecc_on_after_reset_supported": False,
@@ -386,6 +394,7 @@ GPU_MAP = {
     0x140000a1: {
         "name": "V100",
         "arch": "volta",
+        "chip": "gv100",
         "pmu_reset_in_pmc": False,
         "memory_clear_supported": False,
         "forcing_ecc_on_after_reset_supported": False,
@@ -456,6 +465,7 @@ GPU_MAP = {
     0x164000a1: {
         "name": "T4",
         "arch": "turing",
+        "chip": "tu104",
         "pmu_reset_in_pmc": False,
         "memory_clear_supported": True,
         "forcing_ecc_on_after_reset_supported": True,
@@ -518,6 +528,7 @@ GPU_MAP = {
     "A100": {
         "name": "A100",
         "arch": "ampere",
+        "chip": "ga100",
         "pmu_reset_in_pmc": False,
         "memory_clear_supported": True,
         "forcing_ecc_on_after_reset_supported": True,
@@ -583,6 +594,7 @@ GPU_MAP = {
     "A30": {
         "name": "A30",
         "arch": "ampere",
+        "chip": "ga100",
         "pmu_reset_in_pmc": False,
         "memory_clear_supported": True,
         "forcing_ecc_on_after_reset_supported": True,
@@ -639,6 +651,7 @@ GPU_MAP = {
     "A10": {
         "name": "A10",
         "arch": "ampere",
+        "chip": "ga102",
         "pmu_reset_in_pmc": False,
         "memory_clear_supported": True,
 
@@ -705,6 +718,7 @@ GPU_MAP = {
     "A10G": {
         "name": "A10G",
         "arch": "ampere",
+        "chip": "ga102",
         "pmu_reset_in_pmc": False,
         "memory_clear_supported": True,
         "forcing_ecc_on_after_reset_supported": True,
@@ -768,6 +782,7 @@ GPU_MAP = {
     0xb77000a1: {
         "name": "A16",
         "arch": "ampere",
+        "chip": "ga107",
         "pmu_reset_in_pmc": False,
         "memory_clear_supported": True,
         "forcing_ecc_on_after_reset_supported": True,
@@ -807,6 +822,7 @@ GPU_MAP = {
     0x194000a1: {
         "name": "L4",
         "arch": "ada",
+        "chip": "ad104",
         "pmu_reset_in_pmc": False,
         "memory_clear_supported": True,
         "forcing_ecc_on_after_reset_supported": True,
@@ -861,6 +877,7 @@ GPU_MAP = {
     0x192000a1: {
         "name": "L40S",
         "arch": "ada",
+        "chip": "ad102",
         "pmu_reset_in_pmc": False,
         "memory_clear_supported": True,
         "forcing_ecc_on_after_reset_supported": True,
@@ -2643,7 +2660,7 @@ class SecFalcon(GpuFalcon):
         else:
             psec_cpuctl = NV_PSEC_FALCON_CPUCTL_MAXWELL
 
-        if gpu.arch == "maxwell" or gpu.name == "P100":
+        if gpu.arch == "maxwell" or gpu.is_pascal_100:
             pmc_enable_mask = NV_PMC_ENABLE_SEC
         else:
             pmc_enable_mask = None
@@ -3216,7 +3233,7 @@ class NvSwitch(NvidiaDevice):
         self.props = props
         self.name = props["name"]
         self.arch = props["arch"]
-        self.chip = props.get("chip", None)
+        self.chip = props["chip"]
         #self.sanity_check()
         self._save_cfg_space()
         self.is_memory_clear_supported = False
@@ -3450,7 +3467,7 @@ class NvSwitch(NvidiaDevice):
             return "off"
 
 
-class Gpu(NvidiaDevice):
+class Gpu(NvidiaDevice, ChipFamily):
     def __init__(self, dev_path):
         self.name = "?"
         self.bar0_addr = 0
@@ -3553,7 +3570,7 @@ class Gpu(NvidiaDevice):
             if self.arch == "unknown":
                 self.arch = gpu_props["arch"]
             if self.chip == "unknown":
-                self.chip = gpu_props.get("chip", None)
+                self.chip = gpu_props["chip"]
             self.is_pmu_reset_in_pmc = gpu_props["pmu_reset_in_pmc"]
             self.is_memory_clear_supported = gpu_props["memory_clear_supported"]
             self.is_forcing_ecc_on_after_reset_supported = gpu_props["forcing_ecc_on_after_reset_supported"]
@@ -3682,112 +3699,6 @@ class Gpu(NvidiaDevice):
         if "fsp" in gpu_props["other_falcons"]:
             self.fsp = FspFalcon(self)
             self.falcons.append(self.fsp)
-
-    @property
-    def is_maxwell_plus(self):
-        return GPU_ARCHES.index(self.arch) >= GPU_ARCHES.index("maxwell")
-
-    @property
-    def is_pascal(self):
-        return GPU_ARCHES.index(self.arch) == GPU_ARCHES.index("pascal")
-
-    @property
-    def is_pascal_plus(self):
-        return GPU_ARCHES.index(self.arch) >= GPU_ARCHES.index("pascal")
-
-    @property
-    def is_pascal_10x_plus(self):
-        return self.is_pascal_plus and self.name != "P100"
-
-    @property
-    def is_pascal_10x(self):
-        return self.is_pascal and self.name != "P100"
-
-    @property
-    def is_volta(self):
-        return GPU_ARCHES.index(self.arch) == GPU_ARCHES.index("volta")
-
-    @property
-    def is_volta_plus(self):
-        return GPU_ARCHES.index(self.arch) >= GPU_ARCHES.index("volta")
-
-    @property
-    def is_turing(self):
-        return GPU_ARCHES.index(self.arch) == GPU_ARCHES.index("turing")
-
-    @property
-    def is_turing_plus(self):
-        return GPU_ARCHES.index(self.arch) >= GPU_ARCHES.index("turing")
-
-    @property
-    def is_ampere(self):
-        return GPU_ARCHES.index(self.arch) == GPU_ARCHES.index("ampere")
-
-    @property
-    def is_ampere_plus(self):
-        return GPU_ARCHES.index(self.arch) >= GPU_ARCHES.index("ampere")
-
-    @property
-    def is_ampere_100(self):
-        return self.name in ["A100", "A30"]
-
-    @property
-    def is_ampere_10x(self):
-        return self.is_ampere and not self.is_ampere_100
-
-    @property
-    def is_ampere_10x_plus(self):
-        return self.is_ampere_plus and not self.is_ampere_100
-
-    @property
-    def is_ada(self):
-        return GPU_ARCHES.index(self.arch) == GPU_ARCHES.index("ada")
-
-    @property
-    def is_ada_plus(self):
-        return GPU_ARCHES.index(self.arch) >= GPU_ARCHES.index("ada")
-
-    @property
-    def is_hopper(self):
-        return GPU_ARCHES.index(self.arch) == GPU_ARCHES.index("hopper")
-
-    @property
-    def is_hopper_plus(self):
-        return GPU_ARCHES.index(self.arch) >= GPU_ARCHES.index("hopper")
-
-    @property
-    def is_blackwell(self):
-        return GPU_ARCHES.index(self.arch) == GPU_ARCHES.index("blackwell")
-
-    @property
-    def is_blackwell_plus(self):
-        return GPU_ARCHES.index(self.arch) >= GPU_ARCHES.index("blackwell")
-
-    @property
-    def is_blackwell_1xx(self):
-        return self.is_blackwell and self.chip.startswith("gb1")
-
-    @property
-    def is_blackwell_2xx(self):
-        return self.is_blackwell and self.chip.startswith("gb2")
-
-    @property
-    def is_blackwell_2xx_plus(self):
-        if GPU_ARCHES.index(self.arch) > GPU_ARCHES.index("blackwell"):
-            return True
-        return self.is_blackwell_2xx
-
-    @property
-    def is_rubin(self):
-        return GPU_ARCHES.index(self.arch) == GPU_ARCHES.index("rubin")
-
-    @property
-    def is_rubin_plus(self):
-        return GPU_ARCHES.index(self.arch) >= GPU_ARCHES.index("rubin")
-
-    @property
-    def is_rubin_1xx(self):
-        return self.is_rubin and self.chip.startswith("gr1")
 
     @property
     def has_nvlink(self):
