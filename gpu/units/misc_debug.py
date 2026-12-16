@@ -21,8 +21,6 @@
 # DEALINGS IN THE SOFTWARE.
 #
 
-from ..error import FspRpcError
-from ..prc import PrcKnob
 from ..unit import GpuUnit
 
 
@@ -54,32 +52,19 @@ class MiscDebug(GpuUnit):
             capture.offset(f"fsp_status_{index}", 0x8F0320 + index * 4)
 
     def _capture_prc_knobs(self, capture):
-        if not self.device.has_fsp:
+        prc = self.device.ensure_unit("prc")
+        if prc is None:
             return
 
-        record = capture.data_pairs("prc_knobs", self._query_prc_knob_entries)
+        record = capture.data_pairs("prc_knobs", lambda: self._query_prc_knob_entries(prc))
         if record.get("status") == "error":
             capture.set_interesting(record, record.get("error", "PRC knobs unavailable"))
 
-    def _query_prc_knob_entries(self):
-        self.device._init_fsp_rpc()
-
-        entries = []
-        for knob in PrcKnob:
-            knob_id = knob.value
-            try:
-                knob_value = self.device.fsp_rpc.prc_knob_read(knob_id)
-            except FspRpcError as err:
-                if err.is_invalid_knob_error:
-                    knob_value = "invalid"
-                else:
-                    raise
-            entries.append({
-                "key": str(knob_id),
-                "name": PrcKnob.str_from_knob_id(knob_id),
-                "value": knob_value,
-            })
-        return entries
+    def _query_prc_knob_entries(self, prc):
+        return [
+            {"key": str(knob.id), "name": str(knob), "value": value}
+            for knob, value in prc.read_knobs()
+        ]
 
     def _capture_register_modules(self, capture):
         capture.module(self.device.regs.therm_int)

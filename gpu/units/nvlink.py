@@ -71,5 +71,4 @@ class NvlinkBase(GpuUnit):
 
 class NvlinkFspInterface:
     def block_nvlinks(self, nvlinks):
-        self.device._init_fsp_rpc()
-        self.device.fsp_rpc.prc_block_nvlinks(nvlinks, persistent=False)
+        self.device.prc.block_nvlinks(nvlinks, persistent=False)

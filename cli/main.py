@@ -44,7 +44,7 @@ from gpu import GpuError, FspRpcError
 from pci.devices import discover_devices, initialize_devices
 from pci.discovery import select_devices
 
-VERSION = "v2026.12.09o"
+VERSION = "v2026.12.16o"
 
 # Check that modules needed to access devices on the system are available
 def check_device_module_deps():
@@ -194,7 +194,8 @@ reenumarate it in the OS by sysfs remove/rescan to restore BARs etc.""")
     argp.add_argument("--query-module-name", action='store_true', help="Query the module name (aka physical ID and module ID). Supported only on H100 SXM and NVSwitch_gen3")
     argp.add_argument("--verify-boot", action='store_true', help="Wait for device boot and verify the boot is successful, including e.g. C2C on GPUs with C2C support. Supported on Turing+ GPUs and NVSwitches.")
     argp.add_argument("--clear-memory", action='store_true', default=False,
-                      help="Clear the contents of the GPU memory. Supported on Pascal+ GPUs. Assumes the GPU has been reset with SBR prior to this operation and can be comined with --reset-with-sbr if not.")
+                      help="Wait for memory clearing to finish after a GPU reset. "
+                      "On Hopper and later, firmware clears memory during boot.")
 
     argp.add_argument("--debug-dump", action='store_true', default=False, help="Dump various state from the device for debug")
     argp.add_argument("--nvlink-debug-dump", action="store_true", help="Dump NVLINK debug state.")

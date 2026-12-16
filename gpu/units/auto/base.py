@@ -90,6 +90,32 @@ class GpuC2CAuto(GpuUnitAutoBase):
         return GpuC2C(device)
 
 
+class PrcAuto(GpuUnitAutoBase):
+    name = "prc"
+    autoload = False
+
+    @classmethod
+    def create_instance(cls, device):
+        if not device.has_fsp:
+            return None
+
+        from gpu.units.prc import PrcBlackwell, PrcHopper, PrcRubin
+
+        if device.is_nvswitch():
+            return PrcHopper(device) if device.is_laguna_plus else None
+        if device.is_hopper:
+            return PrcHopper(device)
+        if device.is_blackwell:
+            return PrcBlackwell(device)
+        if device.is_rubin_1xx:
+            return PrcRubin(device)
+        return None
+
+
+
+
+
+
 class HubmmuAuto(GpuUnitAutoBase):
     name = "hubmmu"
     autoload = False

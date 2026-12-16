@@ -414,10 +414,9 @@ options:
                         RoT returning the certificate chain.
   --query-module-name   Query the module name (aka physical ID and module ID).
                         Supported only on H100 SXM and NVSwitch_gen3
-  --clear-memory        Clear the contents of the GPU memory. Supported on
-                        Pascal+ GPUs. Assumes the GPU has been reset with SBR
-                        prior to this operation and can be comined with
-                        --reset-with-sbr if not.
+  --clear-memory        Wait for memory clearing to finish after a GPU reset.
+                        On Hopper and later, firmware clears memory during
+                        boot.
   --debug-dump          Dump various state from the device for debug
   --nvlink-debug-dump   Dump NVLINK debug state.
   --knobs-reset-to-defaults-list

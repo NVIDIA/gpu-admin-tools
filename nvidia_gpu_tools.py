@@ -38,7 +38,6 @@ from gpu.defines import *
 from pci.defines import *
 from pci import PciDevice
 from gpu import UnknownGpuError, BrokenGpuError, BrokenGpuErrorWithInfo, BrokenGpuErrorSecFault
-from gpu.prc import PrcKnob
 from gpu import GpuError, GpuPollTimeout, GpuRpcTimeout, FspRpcError
 from gpu.boot import boot_wait_allowed
 from gpu.error import GpuBootNotReady
@@ -1696,7 +1695,7 @@ class NvidiaDevice(PciDevice, NvidiaDeviceInternal):
             elif knob == "ppcie":
                 current_state["ppcie"] = self.query_ppcie_mode()
             elif knob == "ecc":
-                current_state["ecc"] = self.query_final_ecc_state()
+                current_state["ecc"] = self.query_ecc_state()
             elif knob == "mig":
                 current_state["mig"] = self.query_mig_mode()
             else:
@@ -1836,34 +1835,20 @@ class NvidiaDevice(PciDevice, NvidiaDeviceInternal):
         if len(modified) != 0:
             self.reset_with_os()
 
+    @property
+    def prc(self):
+        unit = self.ensure_unit("prc")
+        if unit is None:
+            raise GpuError(f"{self} does not have a supported PRC firmware layout")
+        return unit
+
     def query_prc_knobs(self):
-        assert self.has_fsp
+        return [(str(knob), value) for knob, value in self.prc.read_knobs()]
 
-        self._init_fsp_rpc()
-
-        knob_state = []
-
-        for knob in PrcKnob:
-            knob_name = PrcKnob.str_from_knob_id(knob.value)
-            try:
-                knob_value = self.fsp_rpc.prc_knob_read(knob.value)
-            except FspRpcError as err:
-                if err.is_invalid_knob_error:
-                    knob_state.append((knob_name, "invalid"))
-                    continue
-                raise
-            knob_state.append((knob_name, knob_value))
-
-        return knob_state
-
-    def set_prc_knob(self, knob_id, value):
-        assert self.has_fsp
-
-        self._init_fsp_rpc()
-
-        self.fsp_rpc.prc_knob_write(knob_id, value)
-        readback = self.fsp_rpc.prc_knob_read(knob_id)
-        return readback
+    def set_prc_knob(self, knob, value):
+        prc = self.prc
+        prc.write_knob(knob, value)
+        return prc.read_knob(knob)
 
     def set_ppcie_mode(self, mode):
         assert self.is_ppcie_query_supported
@@ -1880,28 +1865,28 @@ class NvidiaDevice(PciDevice, NvidiaDeviceInternal):
         else:
             raise ValueError(f"Invalid mode {mode}")
 
-        self._init_fsp_rpc()
-
         self.check_ppcie_prc_supported()
 
-        cc_knob_value = self.fsp_rpc.prc_knob_read(PrcKnob.PRC_KNOB_ID_CCM.value)
+        prc = self.prc
+        cc_knob_value = prc.read_knob(prc.CCM)
         if cc_knob_value == 1:
             info(f"CC is currently active. It will be turned off before switching to PPCIe.")
 
         if ppcie_mode == 0x1:
-            self.fsp_rpc.prc_knob_check_and_write(PrcKnob.PRC_KNOB_ID_2.value, 0x0)
-            self.fsp_rpc.prc_knob_check_and_write(PrcKnob.PRC_KNOB_ID_4.value, 0x0)
-            self.fsp_rpc.prc_knob_check_and_write(PrcKnob.PRC_KNOB_ID_CCD.value, 0x0)
-            self.fsp_rpc.prc_knob_check_and_write(PrcKnob.PRC_KNOB_ID_CCM.value, 0x0)
+            prc.write_knob_if_changed(prc.KNOB_2, 0x0)
+            prc.write_knob_if_changed(prc.KNOB_4, 0x0)
+            prc.write_knob_if_changed(prc.CCD, 0x0)
+            prc.write_knob_if_changed(prc.CCM, 0x0)
             if self.is_nvswitch() or self.is_hopper:
-                self.fsp_rpc.prc_knob_check_and_write(PrcKnob.PRC_KNOB_ID_34.value, 0x0)
+                prc.write_knob_if_changed(prc.KNOB_34, 0x0)
 
-        self.fsp_rpc.prc_knob_check_and_write(PrcKnob.PRC_KNOB_ID_BAR0_DECOUPLER.value, bar0_decoupler_val)
-        self.fsp_rpc.prc_knob_check_and_write(PrcKnob.PRC_KNOB_ID_PPCIE.value, ppcie_mode)
+        prc.write_knob_if_changed(prc.BAR0_DECOUPLER, bar0_decoupler_val)
+        prc.write_knob_if_changed(prc.PPCIE, ppcie_mode)
 
     def check_ppcie_prc_supported(self):
+        prc = self.prc
         try:
-            self.fsp_rpc.prc_knob_read(PrcKnob.PRC_KNOB_ID_PPCIE.value)
+            prc.read_knob(prc.PPCIE)
         except FspRpcError as err:
             if err.is_invalid_knob_error:
                 debug(f"{self} does not support PPCIe on current FW")
@@ -1911,7 +1896,6 @@ class NvidiaDevice(PciDevice, NvidiaDeviceInternal):
         if not self.is_ppcie_query_supported:
             return False
 
-        self._init_fsp_rpc()
         try:
             self.check_ppcie_prc_supported()
         except FspRpcError as err:
@@ -1923,29 +1907,22 @@ class NvidiaDevice(PciDevice, NvidiaDeviceInternal):
     def query_ppcie_settings(self):
         assert self.is_ppcie_query_supported
 
-        self._init_fsp_rpc()
-
+        prc = self.prc
         knobs = [
-            ("enable", PrcKnob.PRC_KNOB_ID_PPCIE.value),
-            ("enable-allow-inband-control", PrcKnob.PRC_KNOB_ID_PPCIE_ALLOW_INB.value),
+            ("enable", prc.PPCIE),
+            ("enable-allow-inband-control", prc.PPCIE_ALLOW_INB),
         ]
 
-        knob_state = []
-
-        for name, knob_id in knobs:
-            knob_value = self.fsp_rpc.prc_knob_read(knob_id)
-            knob_state.append((name, knob_value))
-
-        return knob_state
+        return [(name, prc.read_knob(knob)) for name, knob in knobs]
 
     def test_ppcie_mode_switch(self):
         org_mode = self.query_ppcie_mode()
 
-        self._init_fsp_rpc()
-        toggle_2 = self.fsp_rpc.prc_knob_read(PrcKnob.PRC_KNOB_ID_1.value) == 0x1
-        toggle_4 = self.fsp_rpc.prc_knob_read(PrcKnob.PRC_KNOB_ID_3.value) == 0x1
-        toggle_34 = self.fsp_rpc.prc_knob_read(PrcKnob.PRC_KNOB_ID_33.value) == 0x1 and (self.is_nvswitch() or self.is_hopper)
-        prev_34_state = self.fsp_rpc.prc_knob_read(PrcKnob.PRC_KNOB_ID_34.value)
+        prc = self.prc
+        toggle_2 = prc.read_knob(prc.KNOB_1) == 0x1
+        toggle_4 = prc.read_knob(prc.KNOB_3) == 0x1
+        toggle_34 = prc.read_knob(prc.KNOB_33) == 0x1 and (self.is_nvswitch() or self.is_hopper)
+        prev_34_state = prc.read_knob(prc.KNOB_34)
         toggle_cc = self.is_cc_query_supported
         info(f"{self} test PPCIE switching org_mode {org_mode} toggle_2 {toggle_2} toggle_4 {toggle_4} toggle_34 {toggle_34}")
 
@@ -1955,14 +1932,14 @@ class NvidiaDevice(PciDevice, NvidiaDeviceInternal):
             for mode in ["on", "off"]:
                 debug(f"{self} switching CC to {mode} in iter {iter}")
                 if toggle_2 and prev_mode != "on" and iter > 1:
-                    self.fsp_rpc.prc_knob_write(PrcKnob.PRC_KNOB_ID_2.value, 0x1)
+                    prc.write_knob(prc.KNOB_2, 0x1)
                 if toggle_4 and prev_mode != "on" and iter > 2:
-                    self.fsp_rpc.prc_knob_write(PrcKnob.PRC_KNOB_ID_4.value, 0x1)
+                    prc.write_knob(prc.KNOB_4, 0x1)
                 if toggle_34 and prev_mode != "on" and iter > 3:
-                    self.fsp_rpc.prc_knob_write(PrcKnob.PRC_KNOB_ID_34.value, 0x1)
+                    prc.write_knob(prc.KNOB_34, 0x1)
                 if toggle_cc and prev_mode != "on" and iter > 4:
-                    self.fsp_rpc.prc_knob_write(PrcKnob.PRC_KNOB_ID_CCM.value, 0x1)
-                    self.fsp_rpc.prc_knob_write(PrcKnob.PRC_KNOB_ID_CCD.value, 0x1)
+                    prc.write_knob(prc.CCM, 0x1)
+                    prc.write_knob(prc.CCD, 0x1)
 
                 self.set_ppcie_mode(mode)
                 self.reset_with_os()
@@ -1973,7 +1950,7 @@ class NvidiaDevice(PciDevice, NvidiaDeviceInternal):
                 prev_mode = new_mode
 
                 if not toggle_34:
-                    knob_34_state = self.fsp_rpc.prc_knob_read(PrcKnob.PRC_KNOB_ID_34.value)
+                    knob_34_state = prc.read_knob(prc.KNOB_34)
                     if prev_34_state != knob_34_state:
                         raise GpuError(f"{self} knob 34 changed unexpectedly in iter {iter}, from {prev_34_state} to {knob_34_state}")
 
@@ -1984,12 +1961,13 @@ class NvidiaDevice(PciDevice, NvidiaDeviceInternal):
         assert self.is_reset_coupling_supported
 
         self._init_fsp_rpc()
-        if self.fsp_rpc.prc_knob_read(PrcKnob.PRC_KNOB_ID_FORCE_RESET_COUPLING.value) == 0:
-            if self.fsp_rpc.prc_knob_read(PrcKnob.PRC_KNOB_ID_FORCE_RESET_COUPLING_ALLOW_INB.value) == 0:
+        prc = self.prc
+        if prc.read_knob(prc.FORCE_RESET_COUPLING) == 0:
+            if prc.read_knob(prc.FORCE_RESET_COUPLING_ALLOW_INB) == 0:
                 error(f"{self} reset coupling is disabled and not allowed to be enabled through in-band. Please enable the 'Force test coupling' permissions through out-of-band APIs.")
                 return False
 
-            self.fsp_rpc.prc_knob_write(PrcKnob.PRC_KNOB_ID_FORCE_RESET_COUPLING.value, 1)
+            prc.write_knob(prc.FORCE_RESET_COUPLING, 1)
 
         if self.is_hopper:
             reset_regs = [0x91238]
@@ -1997,7 +1975,7 @@ class NvidiaDevice(PciDevice, NvidiaDeviceInternal):
             reset_regs = [0x80840, 0x80844]
         reset_settings = ", ".join([f"{o:#x} = {self.read_bad_ok(o):#x}" for o in reset_regs])
         debug(f"{self} reset settings before coupling {reset_settings}")
-        self.fsp_rpc_mods.prc_couple_reset()
+        prc.couple_reset(rpc=self.fsp_rpc_mods)
         reset_settings = ", ".join([f"{o:#x} = {self.read_bad_ok(o):#x}" for o in reset_regs])
         debug(f"{self} reset settings after coupling {reset_settings}")
 
@@ -2887,115 +2865,6 @@ class FspRpc(object):
 
         return mdata[5:]
 
-    def prc_cmd(self, data, sync=True):
-        return self.send_cmd(0x13, data, sync=sync)
-
-    def prc_ecc(self, enable_ecc, persistent):
-        # ECC is sub msg 0x1
-        prc = 0x1
-        if persistent:
-            prc |= 0x3 << 8
-        else:
-            prc |= 0x1 << 8
-
-        if enable_ecc:
-            prc |= 0x1 << 16
-        else:
-            prc |= 0x0 << 16
-
-        data = self.prc_cmd([prc])
-        if len(data) != 0:
-            raise GpuError(f"RPC wrong response size {len(data)}. Data {[hex(d) for d in data]}")
-
-    def prc_block_nvlinks(self, nvlinks, persistent):
-        # NVLINK config is sub msg 0xa
-        prc = 0xa
-        if persistent:
-            prc |= 0x3 << 8
-        else:
-            prc |= 0x1 << 8
-
-        # The mask is 64-bit
-        nvlink_mask = 0
-        for nvlink in nvlinks:
-            nvlink_mask |= 1 << nvlink
-
-        # First 2 bytes
-        prc |= (nvlink_mask & 0xffff) << 16
-
-        # Next 4 bytes
-        prc_1 = (nvlink_mask >> 16) & 0xffffffff
-
-        # Last 2 bytes
-        prc_2 = (nvlink_mask >> 48)
-
-        prc_data = [prc, prc_1]
-
-        if self.device.is_nvswitch() or self.device.is_gpu() and self.device.is_hopper:
-            prc_data.append(prc_2)
-        else:
-            if prc_2 != 0:
-                raise GpuError(f"{self} prc_2 is not 0 for non-hopper device")
-
-        data = self.prc_cmd(prc_data)
-        if len(data) != 0:
-            raise GpuError(f"RPC wrong response size {len(data)}. Data {[hex(d) for d in data]}")
-
-    def prc_couple_reset(self):
-        prc = 0x4
-        # One shot
-        prc |= 0x1 << 8
-
-        prc |= 0x1 << 16
-
-        data = self.prc_cmd([prc])
-        if len(data) != 0:
-            raise GpuError(f"RPC wrong response size {len(data)}. Data {[hex(d) for d in data]}")
-
-    def prc_knob_read(self, knob_id):
-        # Knob read is sub msg 0xc
-        prc = 0xc
-        prc |= 0x2 << 8
-        prc |= knob_id << 16
-
-        knob_name = PrcKnob.str_from_knob_id(knob_id)
-
-        debug(f"{self} reading knob {knob_name}")
-
-        data = self.prc_cmd([prc])
-        if len(data) != 1:
-            raise GpuError(f"RPC wrong response size {len(data)}. Data {[hex(d) for d in data]}")
-
-        # The knob value is 16-bits and the other extra 16-bits may not be 0-initialized.
-        knob_value = data[0] & 0xffff
-
-        debug(f"{self} read knob {knob_name} = 0x{knob_value:x}")
-
-        return knob_value
-
-    def prc_knob_write(self, knob_id, value):
-        # Knob write is sub msg 0xd
-        prc = 0xd
-        prc |= 0x2 << 8
-        prc |= knob_id << 16
-
-        prc_1 = value
-
-        knob_name = PrcKnob.str_from_knob_id(knob_id)
-
-        debug(f"{self} writing knob {knob_name} = {value:#x}")
-
-        data = self.prc_cmd([prc, prc_1])
-        if len(data) != 0:
-            raise GpuError(f"RPC wrong response size {len(data)}. Data {[hex(d) for d in data]}")
-
-        debug(f"{self} wrote knob {knob_name} = {value:#x}")
-
-    def prc_knob_check_and_write(self, knob_id, value):
-        old_value = self.prc_knob_read(knob_id)
-        if old_value != value:
-            self.prc_knob_write(knob_id, value)
-
     def fbdma_enable(self):
         try:
             return self.send_cmd(0x22, [0x1], timeout=1)
@@ -3577,7 +3446,6 @@ class Gpu(NvidiaDevice, ChipFamily):
         else:
             gpu_props = self.gpu_props
 
-        # Querying ECC state relies on being able to initialize/clear memory
         self.is_ecc_query_supported = self.is_memory_clear_supported
         self.is_cc_query_supported = self.is_hopper_plus
         self.is_cc_enable_supported = self.is_hopper_plus
@@ -3834,34 +3702,18 @@ class Gpu(NvidiaDevice, ChipFamily):
         ecc_on = (config & 1) == 1
         return ecc_on
 
-    def query_current_ecc_state(self):
-        """Read ECC after boot and completed memory scrub, without starting or waiting for a scrub."""
-        assert self.is_ecc_query_supported and self.is_turing_plus
-        self.wait_for_boot()
+    def query_ecc_state(self):
+        """Read the active ECC mode."""
+        assert self.is_ecc_query_supported
+
+        # On Turing and later, firmware configures ECC during boot.
+        if self.is_turing_plus:
+            self.wait_for_boot()
+
         if self.is_ppcie_query_supported and self.query_ppcie_mode() == "on":
             raise GpuError(f"{self} has PPCIE mode on and querying ECC is blocked")
         if self.is_cc_query_supported and self.query_cc_mode() == "on":
             raise GpuError(f"{self} has CC mode on and querying ECC is blocked")
-
-        scrub_offset = 0x8a004c if self.is_blackwell_plus else 0x100b20
-        scrub = self.read(scrub_offset)
-        if scrub == 0xffffffff:
-            raise GpuError(f"{self} memory scrub status is unreadable: {scrub:#x}")
-        if not scrub & 0x1:
-            raise GpuError(f"{self} memory scrub is incomplete; current ECC state is not yet available")
-        return self.get_ecc_state()
-
-    def query_final_ecc_state(self):
-        if self.is_hopper_plus:
-            self.wait_for_boot()
-            if self.is_ppcie_query_supported and self.query_ppcie_mode() == "on":
-                raise GpuError(f"{self} has PPCIE mode on and querying ECC is blocked")
-            if self.is_cc_query_supported and self.query_cc_mode() == "on":
-                raise GpuError(f"{self} has CC mode on and querying ECC is blocked")
-
-        # To get the final ECC state, we need to wait for the memory to be
-        # fully initialized. clear_memory() guarantees that.
-        self.clear_memory()
 
         return self.get_ecc_state()
 
@@ -3941,12 +3793,11 @@ class Gpu(NvidiaDevice, ChipFamily):
         else:
             raise ValueError(f"Invalid mode {mode}")
 
-        self._init_fsp_rpc()
-
+        prc = self.prc
         ppcie_supported = self.is_ppcie_query_supported
         if ppcie_supported:
             try:
-                ppcie_knob_value = self.fsp_rpc.prc_knob_read(PrcKnob.PRC_KNOB_ID_PPCIE.value)
+                ppcie_knob_value = prc.read_knob(prc.PPCIE)
                 if ppcie_knob_value == 1:
                     info(f"{self} has PPCIe enabled. It will be turned off before switching to CC.")
             except FspRpcError as err:
@@ -3958,24 +3809,24 @@ class Gpu(NvidiaDevice, ChipFamily):
 
         if cc_mode == 0x1:
             if self.is_hopper:
-                self.fsp_rpc.prc_knob_check_and_write(PrcKnob.PRC_KNOB_ID_2.value, 0x0)
-                self.fsp_rpc.prc_knob_check_and_write(PrcKnob.PRC_KNOB_ID_4.value, 0x0)
-                self.fsp_rpc.prc_knob_check_and_write(PrcKnob.PRC_KNOB_ID_34.value, 0x0)
+                prc.write_knob_if_changed(prc.KNOB_2, 0x0)
+                prc.write_knob_if_changed(prc.KNOB_4, 0x0)
+                prc.write_knob_if_changed(prc.KNOB_34, 0x0)
             if ppcie_supported:
-                self.fsp_rpc.prc_knob_check_and_write(PrcKnob.PRC_KNOB_ID_PPCIE.value, 0x0)
+                prc.write_knob_if_changed(prc.PPCIE, 0x0)
 
         if self.is_hopper:
-            self.fsp_rpc.prc_knob_check_and_write(PrcKnob.PRC_KNOB_ID_BAR0_DECOUPLER.value, bar0_decoupler_val)
+            prc.write_knob_if_changed(prc.BAR0_DECOUPLER, bar0_decoupler_val)
 
         # Always enable CC mode knob first and disable it last. This prevents us
         # from entering an invalid CC mode state where only the CCD knob is
         # enabled.
         if cc_mode == 0x1:
-            self.fsp_rpc.prc_knob_check_and_write(PrcKnob.PRC_KNOB_ID_CCM.value, cc_mode)
-            self.fsp_rpc.prc_knob_check_and_write(PrcKnob.PRC_KNOB_ID_CCD.value, cc_dev_mode)
+            prc.write_knob_if_changed(prc.CCM, cc_mode)
+            prc.write_knob_if_changed(prc.CCD, cc_dev_mode)
         else:
-            self.fsp_rpc.prc_knob_check_and_write(PrcKnob.PRC_KNOB_ID_CCD.value, cc_dev_mode)
-            self.fsp_rpc.prc_knob_check_and_write(PrcKnob.PRC_KNOB_ID_CCM.value, cc_mode)
+            prc.write_knob_if_changed(prc.CCD, cc_dev_mode)
+            prc.write_knob_if_changed(prc.CCM, cc_mode)
 
     def query_bar0_firewall_mode(self):
         assert self.is_bar0_firewall_supported
@@ -3991,37 +3842,30 @@ class Gpu(NvidiaDevice, ChipFamily):
     def set_bar0_firewall_mode(self, mode):
         assert self.is_bar0_firewall_supported
 
-        self._init_fsp_rpc()
         if mode == "on":
             bar0_decoupler_val = 0x2
         else:
             bar0_decoupler_val = 0x0
 
-        self.fsp_rpc.prc_knob_check_and_write(PrcKnob.PRC_KNOB_ID_BAR0_DECOUPLER.value, bar0_decoupler_val)
+        prc = self.prc
+        prc.write_knob_if_changed(prc.BAR0_DECOUPLER, bar0_decoupler_val)
 
 
     def query_cc_settings(self):
         assert self.is_cc_query_supported
 
-        self._init_fsp_rpc()
-
+        prc = self.prc
         knobs = [
-            ("enable", PrcKnob.PRC_KNOB_ID_CCM.value),
-            ("enable-devtools", PrcKnob.PRC_KNOB_ID_CCD.value),
-            ("enable-bar0-filter", PrcKnob.PRC_KNOB_ID_BAR0_DECOUPLER.value),
+            ("enable", prc.CCM),
+            ("enable-devtools", prc.CCD),
+            ("enable-bar0-filter", prc.BAR0_DECOUPLER),
 
-            ("enable-allow-inband-control", PrcKnob.PRC_KNOB_ID_CCM_ALLOW_INB.value),
-            ("enable-devtools-allow-inband-control", PrcKnob.PRC_KNOB_ID_CCD_ALLOW_INB.value),
-            ("enable-bar0-filter-allow-inband-control", PrcKnob.PRC_KNOB_ID_BAR0_DECOUPLER_ALLOW_INB.value),
+            ("enable-allow-inband-control", prc.CCM_ALLOW_INB),
+            ("enable-devtools-allow-inband-control", prc.CCD_ALLOW_INB),
+            ("enable-bar0-filter-allow-inband-control", prc.BAR0_DECOUPLER_ALLOW_INB),
         ]
 
-        knob_state = []
-
-        for name, knob_id in knobs:
-            knob_value = self.fsp_rpc.prc_knob_read(knob_id)
-            knob_state.append((name, knob_value))
-
-        return knob_state
+        return [(name, prc.read_knob(knob)) for name, knob in knobs]
 
     def query_ppcie_mode(self):
         assert self.is_ppcie_query_supported
@@ -4177,14 +4021,13 @@ class Gpu(NvidiaDevice, ChipFamily):
         assert self.is_memory_clear_supported
 
         if self.is_turing_plus:
-            # Turing does multiple clears asynchronously and we need to wait
-            # for the last one to start first. Waiting for boot to be done does
-            # that.
+            # On Hopper and later, FSP checks that memory scrubbing has
+            # finished before reporting boot success, including in CC mode.
             self.wait_for_boot()
 
-        if self.is_blackwell_plus:
-            self.poll_register("memory_clear_finished", 0x8a004c, 0x1, 5)
-        else:
+        if not self.is_hopper_plus:
+            # On Turing through Ada, boot completion only guarantees that
+            # the last asynchronous scrub has started.
             self.poll_register("memory_clear_finished", 0x100b20, 0x1, 5)
 
     def force_ecc_on_after_reset_turing(self):
@@ -4205,9 +4048,7 @@ class Gpu(NvidiaDevice, ChipFamily):
     def _set_ecc_mode_after_reset_hopper(self, enabled):
         assert self.is_hopper_plus
 
-        self._init_fsp_rpc()
-
-        self.fsp_rpc.prc_ecc(enable_ecc=enabled, persistent=True)
+        self.prc.set_ecc(enable_ecc=enabled, persistent=True)
 
         info("%s set ECC to be %s after next reset", self, "enabled" if enabled else "disabled")
 
@@ -4266,34 +4107,34 @@ class Gpu(NvidiaDevice, ChipFamily):
             raise GpuError("{0} MIG mode failed to switch back to original state {1}".format(self, org_state))
 
     def test_ecc_toggle(self):
-        org_state = self.query_final_ecc_state()
+        org_state = self.query_ecc_state()
 
         if self.is_ampere_plus:
             self.set_ecc_mode_after_reset(not org_state)
             self.reset_with_os()
-            new_state = self.query_final_ecc_state()
+            new_state = self.query_ecc_state()
             if org_state == new_state:
                 raise GpuError("{0} ECC mode failed to switch from {1} to {2}".format(self, org_state, new_state))
             self.set_ecc_mode_after_reset(org_state)
             self.reset_with_os()
-            new_state = self.query_final_ecc_state()
+            new_state = self.query_ecc_state()
             if org_state != new_state:
                 raise GpuError("{0} ECC mode failed to switch back to original state {1}".format(self, org_state))
         else:
             self.force_ecc_on_after_reset()
             self.reset_with_os()
-            new_state = self.query_final_ecc_state()
+            new_state = self.query_ecc_state()
             if not new_state:
                 raise GpuError("{0} ECC mode failed to enable".format(self))
 
     def test_cc_mode_switch(self):
         org_mode = self.query_cc_mode()
 
-        self._init_fsp_rpc()
-        toggle_2 = self.is_hopper and self.fsp_rpc.prc_knob_read(PrcKnob.PRC_KNOB_ID_1.value) == 0x1
-        toggle_4 = self.is_hopper and self.fsp_rpc.prc_knob_read(PrcKnob.PRC_KNOB_ID_3.value) == 0x1
-        toggle_34 = self.is_hopper and self.fsp_rpc.prc_knob_read(PrcKnob.PRC_KNOB_ID_33.value) == 0x1
-        prev_34_state = self.fsp_rpc.prc_knob_read(PrcKnob.PRC_KNOB_ID_34.value) if self.is_hopper else None
+        prc = self.prc
+        toggle_2 = self.is_hopper and prc.read_knob(prc.KNOB_1) == 0x1
+        toggle_4 = self.is_hopper and prc.read_knob(prc.KNOB_3) == 0x1
+        toggle_34 = self.is_hopper and prc.read_knob(prc.KNOB_33) == 0x1
+        prev_34_state = prc.read_knob(prc.KNOB_34) if self.is_hopper else None
         info(f"{self} test CC switching org_mode {org_mode} toggle_2 {toggle_2} toggle_4 {toggle_4} toggle_34 {toggle_34}")
 
         prev_mode = org_mode
@@ -4302,11 +4143,11 @@ class Gpu(NvidiaDevice, ChipFamily):
             for mode in ["devtools", "on", "off"]:
                 debug(f"{self} switching CC to {mode} in iter {iter}")
                 if toggle_2 and prev_mode != "on" and iter > 1:
-                    self.fsp_rpc.prc_knob_write(PrcKnob.PRC_KNOB_ID_2.value, 0x1)
+                    prc.write_knob(prc.KNOB_2, 0x1)
                 if toggle_4 and prev_mode != "on" and iter > 2:
-                    self.fsp_rpc.prc_knob_write(PrcKnob.PRC_KNOB_ID_4.value, 0x1)
+                    prc.write_knob(prc.KNOB_4, 0x1)
                 if toggle_34 and prev_mode != "on" and iter > 3:
-                    self.fsp_rpc.prc_knob_write(PrcKnob.PRC_KNOB_ID_34.value, 0x1)
+                    prc.write_knob(prc.KNOB_34, 0x1)
 
                 self.set_cc_mode(mode)
                 self.reset_with_os()
@@ -4317,7 +4158,7 @@ class Gpu(NvidiaDevice, ChipFamily):
                 prev_mode = new_mode
 
                 if self.is_hopper and not toggle_34:
-                    knob_34_state = self.fsp_rpc.prc_knob_read(PrcKnob.PRC_KNOB_ID_34.value)
+                    knob_34_state = prc.read_knob(prc.KNOB_34)
                     if prev_34_state != knob_34_state:
                         raise GpuError(f"{self} knob 34 changed unexpectedly in iter {iter}, from {prev_34_state} to {knob_34_state}")
 

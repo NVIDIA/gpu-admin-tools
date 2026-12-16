@@ -28,7 +28,6 @@ from logging import debug, warning, error, info
 from utils import sysfs
 from utils.binaries import read_bin_ucode
 from gpu import GpuError, FspRpcError
-from gpu.prc import PrcKnob
 
 
 def verify_boot(device):
@@ -106,7 +105,7 @@ def main_per_gpu_or_nvswitch(device, opts):
         device.debug_dump()
 
     if opts.query_prc_knobs:
-        if not device.has_fsp:
+        if device.ensure_unit("prc") is None:
             error(f"Querying PRC knobs is not supported on {device}")
             return False
 
@@ -116,17 +115,18 @@ def main_per_gpu_or_nvswitch(device, opts):
             info(f"  {name} = {value}")
 
     if opts.set_prc_knob is not None:
-        if not device.has_fsp:
+        prc = device.ensure_unit("prc")
+        if prc is None:
             error(f"Setting PRC knobs is not supported on {device}")
             return False
 
         knob_id, knob_value = opts.set_prc_knob
-        knob_name = PrcKnob.str_from_knob_id(knob_id)
+        knob = prc.knob(knob_id)
         try:
-            readback = device.set_prc_knob(knob_id, knob_value)
+            readback = device.set_prc_knob(knob, knob_value)
         except GpuError as err:
             if isinstance(err, FspRpcError) and err.is_invalid_knob_error:
-                error(f"{device} PRC knob {knob_name} is not supported on current FW.")
+                error(f"{device} PRC knob {knob} is not supported on current FW.")
                 return False
             _, _, tb = sys.exc_info()
             traceback.print_tb(tb)
@@ -136,7 +136,7 @@ def main_per_gpu_or_nvswitch(device, opts):
             for name, value in prc_knobs:
                 debug(f"  {name} = {value}")
             raise
-        info(f"{device} PRC knob {knob_name} set to {knob_value:#x} (readback: {readback:#x}).")
+        info(f"{device} PRC knob {knob} set to {knob_value:#x} (readback: {readback:#x}).")
 
     if opts.set_ppcie_mode:
         if not device.is_ppcie_query_supported:

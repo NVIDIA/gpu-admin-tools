@@ -90,15 +90,19 @@ def _bdf_selector_patterns(devices, gpu_bdf):
     return list(dict.fromkeys(patterns))
 
 
+def is_full_bdf(pattern: str) -> bool:
+    return _BDF_RE.fullmatch(pattern) is not None
+
+
 def _bdf_matches(bdf, pattern):
-    return bdf == pattern if _BDF_RE.fullmatch(pattern) else pattern in bdf
+    return bdf == pattern if is_full_bdf(pattern) else pattern in bdf
 
 
 def discover_sysfs_devices(sysfs_root="/sys", devices=None, gpu_bdf=None, on_error=None):
     """Read PCI identities; optionally report skipped devices to on_error(bdf, err)."""
     device_root = Path(sysfs_root) / "bus" / "pci" / "devices"
     patterns = _bdf_selector_patterns(devices, gpu_bdf)
-    if patterns and all(_BDF_RE.fullmatch(pattern) for pattern in patterns):
+    if patterns and all(is_full_bdf(pattern) for pattern in patterns):
         paths = [device_root / pattern for pattern in patterns]
     else:
         try:
@@ -107,7 +111,7 @@ def discover_sysfs_devices(sysfs_root="/sys", devices=None, gpu_bdf=None, on_err
             raise ValueError(f"Cannot enumerate PCI devices at {device_root}: {err}") from err
     inventory = []
     for path in paths:
-        if not _BDF_RE.fullmatch(path.name):
+        if not is_full_bdf(path.name):
             continue
         if patterns and not any(_bdf_matches(path.name.lower(), pattern) for pattern in patterns):
             continue

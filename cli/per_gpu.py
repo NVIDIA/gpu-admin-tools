@@ -180,7 +180,7 @@ def main_per_gpu(gpu, opts):
             error("Querying ECC state not supported on %s", gpu)
             return False
 
-        ecc_state = gpu.query_final_ecc_state()
+        ecc_state = gpu.query_ecc_state()
         info("%s ECC is %s", gpu, "enabled" if ecc_state else "disabled")
 
     if opts.query_cc_settings:
