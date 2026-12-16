@@ -45,9 +45,8 @@ states. Debug logs retain bounded headers, lengths, masks and state words.
 
 Use only one NvWatch/MSE client per GPU endpoint at a time. The startup drain
 is not a lock against another client. Randomized nonzero 16-bit context IDs
-reduce reuse across invocations but do not guarantee session uniqueness. The
-currently supported VERSION reply has seven dwords; unrecognized extensions
-fail explicitly. No link IDs are remapped to make a response pass validation.
+reduce reuse across invocations but do not guarantee session uniqueness.
+No link IDs are remapped to make a response pass validation.
 
 ## Device discovery and selection
 
